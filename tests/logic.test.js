@@ -1,0 +1,14 @@
+const assert=require('node:assert');
+const L=require('../src/logic.js');
+let n=0; const t=(name,fn)=>{fn();n++;console.log('ok',name)};
+t('start state',()=>{const s=L.createGame(42);assert.equal(s.score,0);assert.equal(s.lives,3);assert.equal(s.state,'ready')});
+t('deterministic spawn',()=>{assert.deepEqual(L.spawnPattern(7,5),L.spawnPattern(7,5))});
+t('collect star combo',()=>{let s=L.createGame(1);s.state='playing';s=L.collect(s,'star');s=L.collect(s,'star');assert.equal(s.combo,2);assert.ok(s.score>=25)});
+t('hit storm loses life resets combo',()=>{let s=L.createGame(1);s.state='playing';s.combo=5;s=L.hit(s);assert.equal(s.lives,2);assert.equal(s.combo,0)});
+t('game over at zero lives',()=>{let s=L.createGame(1);s.state='playing';s.lives=1;s=L.hit(s);assert.equal(s.state,'over')});
+t('timer ends game',()=>{let s=L.createGame(1);s.state='playing';s.timeLeft=0.1;s=L.tick(s,0.2);assert.equal(s.state,'over')});
+t('speed ramps bounded',()=>{assert.ok(L.speedAt(0)<L.speedAt(30));assert.ok(L.speedAt(999)<=L.MAX_SPEED)});
+t('collision circle',()=>{assert.equal(L.collides({x:0,y:0,r:10},{x:15,y:0,r:10}),true);assert.equal(L.collides({x:0,y:0,r:10},{x:30,y:0,r:10}),false)});
+t('grade thresholds',()=>{assert.equal(L.grade(0),'C');assert.equal(L.grade(1000),'S');assert.equal(L.grade(500),'B')});
+t('shake decays',()=>{assert.ok(L.shakeAt(1,0.5)<1);assert.equal(L.shakeAt(1,2),0)});
+console.log(n+' tests passed');
