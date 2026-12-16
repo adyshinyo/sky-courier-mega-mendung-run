@@ -1,0 +1,64 @@
+Unused global symbol (JavaScript and TypeScript | Unused symbols)
+  Reports an unused globally accessible public function, variable, class, or property.
+  Inspection ID: JSUnusedGlobalSymbols
+
+  ./src/logic.js:13     [WARNING] Unused property rng
+
+Unresolved reference (JavaScript and TypeScript | General)
+  Reports an unresolved reference in JavaScript code.
+  Inspection ID: JSUnresolvedReference
+
+  ./src/logic.js:1             [WEAK WARNING] Unresolved variable or type module
+  ./src/logic.js:1             [WEAK WARNING] Unresolved variable or type module
+  ./src/game.js:4              [WEAK WARNING] Unresolved variable webkitAudioContext
+  ./src/game.js:10             [WEAK WARNING] Unresolved variable ArrowRight
+  ./src/game.js:10             [WEAK WARNING] Unresolved variable ArrowLeft
+  ./src/game.js:10             [WEAK WARNING] Unresolved variable ArrowDown
+  ./src/game.js:10             [WEAK WARNING] Unresolved variable ArrowUp
+  ./tests/logic.test.js:1      [WEAK WARNING] <html>Unresolved function or method <code><span style="">require()</span></code></html>
+  ./tests/logic.test.js:2      [WEAK WARNING] <html>Unresolved function or method <code><span style="">require()</span></code></html>
+  ./tests/logic.test.js:4      [WEAK WARNING] <html>Unresolved function or method <code><span style="">createGame()</span></code></html>
+  ./tests/logic.test.js:5      [WEAK WARNING] <html>Unresolved function or method <code><span style="">spawnPattern()</span></code></html>
+  ./tests/logic.test.js:5      [WEAK WARNING] <html>Unresolved function or method <code><span style="">spawnPattern()</span></code></html>
+  ./tests/logic.test.js:6      [WEAK WARNING] <html>Unresolved function or method <code><span style="">createGame()</span></code></html>
+  ./tests/logic.test.js:6      [WEAK WARNING] <html>Unresolved function or method <code><span style="">collect()</span></code></html>
+  ./tests/logic.test.js:6      [WEAK WARNING] <html>Unresolved function or method <code><span style="">collect()</span></code></html>
+  ./tests/logic.test.js:7      [WEAK WARNING] <html>Unresolved function or method <code><span style="">createGame()</span></code></html>
+  ./tests/logic.test.js:7      [WEAK WARNING] <html>Unresolved function or method <code><span style="">hit()</span></code></html>
+  ./tests/logic.test.js:8      [WEAK WARNING] <html>Unresolved function or method <code><span style="">createGame()</span></code></html>
+  ./tests/logic.test.js:8      [WEAK WARNING] <html>Unresolved function or method <code><span style="">hit()</span></code></html>
+  ./tests/logic.test.js:9      [WEAK WARNING] <html>Unresolved function or method <code><span style="">createGame()</span></code></html>
+  ./tests/logic.test.js:9      [WEAK WARNING] <html>Unresolved function or method <code><span style="">tick()</span></code></html>
+  ./tests/logic.test.js:10     [WEAK WARNING] <html>Unresolved function or method <code><span style="">speedAt()</span></code></html>
+  ./tests/logic.test.js:10     [WEAK WARNING] <html>Unresolved function or method <code><span style="">speedAt()</span></code></html>
+  ./tests/logic.test.js:10     [WEAK WARNING] <html>Unresolved function or method <code><span style="">speedAt()</span></code></html>
+  ./tests/logic.test.js:10     [WEAK WARNING] Unresolved variable MAX_SPEED
+  ./tests/logic.test.js:11     [WEAK WARNING] <html>Unresolved function or method <code><span style="">collides()</span></code></html>
+  ./tests/logic.test.js:11     [WEAK WARNING] <html>Unresolved function or method <code><span style="">collides()</span></code></html>
+  ./tests/logic.test.js:12     [WEAK WARNING] <html>Unresolved function or method <code><span style="">grade()</span></code></html>
+  ./tests/logic.test.js:12     [WEAK WARNING] <html>Unresolved function or method <code><span style="">grade()</span></code></html>
+  ./tests/logic.test.js:12     [WEAK WARNING] <html>Unresolved function or method <code><span style="">grade()</span></code></html>
+  ./tests/logic.test.js:13     [WEAK WARNING] <html>Unresolved function or method <code><span style="">shakeAt()</span></code></html>
+  ./tests/logic.test.js:13     [WEAK WARNING] <html>Unresolved function or method <code><span style="">shakeAt()</span></code></html>
+
+JQuery selector can be optimized (JavaScript and TypeScript | General)
+  Reports a duplicated jQuery selector that can be cached or a usage of an attribute or a pseudo-selector (optional).
+  Inspection ID: JSJQueryEfficiency
+
+  ./src/game.js:34     [WARNING] Duplicated jQuery selector
+  ./src/game.js:35     [WARNING] Duplicated jQuery selector
+
+Grammar (Proofreading)
+  Reports grammar mistakes in your text. You can configure the inspection in
+  Settings | Editor | Natural Languages | Grammar and Style.
+  Inspection ID: GrazieInspection
+
+  ./docs/DEVPOST-SUBMISSION.md:2     [GRAMMAR_ERROR] This word is normally spelled with a hyphen.
+  ./README.md:3                      [GRAMMAR_ERROR] This word is normally spelled with a hyphen.
+
+Unused local symbol (JavaScript and TypeScript | Unused symbols)
+  Reports an unused locally accessible parameter, local variable, function, class, or private member declaration.
+  Inspection ID: JSUnusedLocalSymbols
+
+  ./src/logic.js:6     [WARNING] Unused parameter kind
+
