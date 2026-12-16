@@ -11,4 +11,9 @@ t('speed ramps bounded',()=>{assert.ok(L.speedAt(0)<L.speedAt(30));assert.ok(L.s
 t('collision circle',()=>{assert.equal(L.collides({x:0,y:0,r:10},{x:15,y:0,r:10}),true);assert.equal(L.collides({x:0,y:0,r:10},{x:30,y:0,r:10}),false)});
 t('grade thresholds',()=>{assert.equal(L.grade(0),'C');assert.equal(L.grade(1000),'S');assert.equal(L.grade(500),'B')});
 t('shake decays',()=>{assert.ok(L.shakeAt(1,0.5)<1);assert.equal(L.shakeAt(1,2),0)});
+t('boss starts at 40s',()=>{let s=L.createGame(1);s.state='playing';assert.equal(L.bossActive(s),false);s=L.tick(s,40);assert.equal(L.bossActive(s),true);assert.equal(s.bossHp,L.BOSS_HP)});
+t('star damages boss during boss phase',()=>{let s=L.createGame(1);s.state='playing';s=L.tick(s,41);const hp=s.bossHp;s=L.collect(s,'star');assert.equal(s.bossHp,hp-1)});
+t('defeating boss grants bonus once',()=>{let s=L.createGame(1);s.state='playing';s=L.tick(s,41);s.bossHp=1;const sc=s.score;s=L.collect(s,'star');assert.equal(s.bossDefeated,true);assert.ok(s.score>=sc+L.BOSS_BONUS);const sc2=s.score;s=L.collect(s,'star');assert.ok(s.score-sc2<L.BOSS_BONUS)});
+t('boss attack pattern deterministic and bounded',()=>{const a=L.bossAttack(7,3),b=L.bossAttack(7,3);assert.deepEqual(a,b);assert.ok(a.speed>0&&a.speed<=420);assert.ok(Math.abs(a.angle)<=0.65)});
+t('boss inactive after defeat',()=>{let s=L.createGame(1);s.state='playing';s=L.tick(s,41);s.bossHp=1;s=L.collect(s,'star');assert.equal(L.bossActive(s),false)});
 console.log(n+' tests passed');
