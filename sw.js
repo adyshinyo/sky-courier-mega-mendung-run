@@ -1,5 +1,5 @@
 // Sky Courier service worker: cache-first so the game plays offline after first load.
-const CACHE = 'sky-courier-v1';
+const CACHE = 'sky-courier-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -7,9 +7,7 @@ const ASSETS = [
   './src/styles.css',
   './src/logic.js',
   './src/game.js',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/apple-touch-icon.png'
+  './assets/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
