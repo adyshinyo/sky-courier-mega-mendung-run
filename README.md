@@ -3,7 +3,11 @@
 A 60-second event-booth mini game for Cloud9 x JetBrains Category 3. Pilot a paper-plane courier through Cirebon-inspired mega mendung waves, collect stars, build combos, and dodge storm clouds. In the final 20 seconds the big boss **Paksi Naga Liman** — the Cirebon keraton creature (garuda wings, dragon body, elephant trunk holding a trisula), drawn in code in black-and-gold with flames — swoops in and hurls flame orbs; every star you collect wounds it, and defeating it (12 hits) grants +500. Original code-drawn artwork, no paid assets, works offline in a browser.
 
 ## Play
-Open `index.html`, or serve the folder: `python3 -m http.server 8000` then visit http://localhost:8000
+Play online: https://adyshinyo.github.io/sky-courier-mega-mendung-run/
+Or open `index.html`, or serve the folder: `python3 -m http.server 8000` then visit http://localhost:8000
+
+## Watch
+Demo videos on YouTube [**@shinyoda**](https://youtube.com/@shinyoda) — start with the boss-fight Short: https://youtube.com/shorts/6oKeVfe__Ig
 
 Controls: mouse/touch, arrow keys, Space to start/restart. Sound can be muted.
 
