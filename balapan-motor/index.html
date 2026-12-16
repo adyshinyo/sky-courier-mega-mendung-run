@@ -53,6 +53,8 @@ kbd{background:#0008;border:1px solid #fff4;border-bottom-width:3px;border-radiu
 <button id="nitroFab" aria-label="Nitro">🔥<br>NITRO<small>tahan / 2 jari</small></button>
 </div>
 <button id="musicBtn" class="card" style="margin-top:8px">🎸 Musik Rock: MATI</button>
+<a id="apkDownload" class="card" href="balapan-motor.apk.b64.txt" download="balapan-motor.apk" style="margin-top:8px;display:inline-block;text-decoration:none;background:#2f9e44;border-color:#ffd23f;font-size:15px;padding:10px 18px">📥 Download APK Android (v3.0)</a>
+<div id="apkMsg" style="font-size:12px;color:#b9d6a6;margin-top:4px"></div>
 <footer>📱 <b>Geser jari atas/bawah</b> pindah jalur · <b>tahan 🔥</b> pojok kanan bawah / jari kedua / ketuk 2× = nitro. Keyboard: <kbd>↑</kbd><kbd>↓</kbd> jalur · <kbd>→</kbd> gas · <kbd>←</kbd> rem · <kbd>Shift</kbd> nitro · <kbd>P</kbd> jeda.</footer>
 
 <script id="logic">
@@ -668,5 +670,27 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(S.mode==="menu"||S.mode==="over"){S.scroll=(S.scroll+dt*150)%110;S.totalScroll+=dt*150;S.time+=dt;S.wheel+=dt*4;}
  update(dt);drawScene();requestAnimationFrame(frame);}
 refreshCards();hud();requestAnimationFrame(frame);
+</script>
+<script>
+(function(){
+ var a=document.getElementById("apkDownload"),msg=document.getElementById("apkMsg");
+ if(location.protocol==="file:"){a.style.display="none";return;}
+ a.addEventListener("click",function(ev){
+  ev.preventDefault();
+  msg.textContent="Menyiapkan APK…";
+  fetch("balapan-motor.apk.b64.txt").then(function(r){
+   if(!r.ok)throw new Error(r.status);
+   return r.text();
+  }).then(function(t){
+   var bin=atob(t.replace(/\s+/g,"")),bytes=new Uint8Array(bin.length);
+   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   var url=URL.createObjectURL(new Blob([bytes],{type:"application/vnd.android.package-archive"}));
+   var d=document.createElement("a");d.href=url;d.download="balapan-motor.apk";
+   document.body.appendChild(d);d.click();d.remove();
+   setTimeout(function(){URL.revokeObjectURL(url);},4000);
+   msg.textContent="APK terdownload. Izinkan install dari sumber tidak dikenal kalau diminta.";
+  }).catch(function(){msg.textContent="Gagal menyiapkan APK, coba lagi ya bos.";});
+ });
+})();
 </script>
 </body></html>

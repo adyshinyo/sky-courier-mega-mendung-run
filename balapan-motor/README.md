@@ -18,3 +18,10 @@ Game HTML5 satu file, offline. Buka `index.html` di browser HP/komputer (landsca
 - Tes: `node test.mjs` (10/10) + simulasi headless
 - Web: https://adyshinyo.github.io/sky-courier-mega-mendung-run/balapan-motor/
 - APK: `android-app/build-apk.sh` (v3.0 landscape, debug-signed buat sideload)
+- **Download APK dari web:** buka halaman game di atas, tekan tombol hijau
+  "📥 Download APK Android (v3.0)". File `balapan-motor.apk.b64.txt` di folder ini
+  adalah APK v3.0 yang di-encode base64 (connector GitHub hanya menerima teks UTF-8,
+  bukan biner); tombol di halaman game men-decode-nya di browser jadi
+  `balapan-motor.apk` utuh (365.117 byte, SHA-256
+  `67c11a7d66160be62867f49cee789cc1163cf699a2970d673489bf85930a5313`).
+  Saat install izinkan "install dari sumber tidak dikenal".
