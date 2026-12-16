@@ -1,8 +1,14 @@
-# Demo video script (<3 minutes, target 2:30)
-0:00-0:15 Hook: title screen, "Sky Courier — 60 seconds, one paper plane, mega mendung waves."
-0:15-0:45 Gameplay: start, collect stars, combo pitch rises, show HUD score/lives/timer.
-0:45-1:15 Danger: hit storm cloud, screen shake + hit-stop, combo resets, recover.
-1:15-1:45 Finish: timer ends, grade S/A/B/C, local best, instant restart with Space.
-1:45-2:15 Build: show repo, 10 tests passing, code-drawn art, offline, JetBrains session evidence (only after real session).
-2:15-2:30 Close: booth pitch, controls mouse/touch/keys, MIT, thanks.
-Record 1280x720, captions burned in, no copyrighted music, voiceover or captions in English.
+# Demo video — Sky Courier (rendered, 75s, 1280x720, captions burned in)
+File: `assets/demo-video.mp4` (H.264+AAC, 75.0s) · Thumbnail: `assets/demo-thumbnail.png`
+Renderer: `docs/render_demo.py` — faithful recreation of the game's code-drawn art/HUD
+(no Chromium in VM for live capture; re-capture real gameplay before YouTube upload if possible).
+Audio: generated combo pitch-up beeps + pad, no copyrighted music.
+
+0:00-0:08 Hook: title, "A 60-second booth mini game from Cirebon, Indonesia."
+0:08-0:32 Gameplay: stars, combo + pitch rises, HUD score/lives/timer, controls caption.
+0:32-0:45 Storm hit: shake + hit-stop, life lost, combo reset, recover.
+0:45-0:58 Finish: Grade S, best score, instant restart with Space.
+0:58-1:08 Build: pure logic module, 10/10 tests, code-drawn art, offline.
+1:08-1:15 Close: controls mouse/touch/arrows, MIT, thanks.
+NOTE: JetBrains session evidence is NOT claimed in the video — add only after a real
+WebStorm session with .idea/ exists. Upload to YouTube needs Nyo's account/approval.
