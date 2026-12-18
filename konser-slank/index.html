@@ -40,7 +40,7 @@ small{opacity:.75}
 </div></div>
 <div id="result" class="panel" style="display:none">
 <h2 id="resultTitle"></h2><p id="resultBody"></p>
-<button class="big" id="againBtn">👕 GANTI OUTFIT & MAIN LAGI</button>
+<button class="big" id="againBtn">🔄 PEMAIN BARU — MAIN LAGI</button>
 </div>
 <a class="dl" id="apkDl" href="#" download="konser-slank.apk">📥 Download APK Android</a>
 <p><small>Game fan-made Slank Fans Club Cirebon • musik rock dibuat otomatis di browser</small></p>
@@ -71,7 +71,7 @@ const LANES=4,SONG_LEN=55;let state='menu',notes=[],score=0,combo=0,maxCombo=0,h
 const OPP=[{name:'Cakil KW',skill:.62,color:'#ffd23f'},{name:'Neng Galau',skill:.7,color:'#ff4fa3'},{name:'Punk Mohawk',skill:.76,color:'#e02040'},{name:'Mas Warung',skill:.58,color:'#35b6e8'}];
 function makeChart(){notes=[];let t=1.2;const pat=[0,1,2,3,2,1,0,2,3,1,2,0,1,3,2,1];
  for(let i=0;t<SONG_LEN-1;i++){notes.push({t,lane:pat[i%pat.length],done:false});t+= i>60?0.42:0.55; if(i%16===15)t+=0.3;}}
-function startGame(){makeChart();score=0;combo=0;maxCombo=0;hit=0;miss=0;opp=OPP.map(o=>({...o,score:Math.round(200+Math.random()*300)}));state='play';t0=performance.now();lastBeat=-1;step=0;startMusic();show('game');}
+function startGame(){makeChart();score=0;combo=0;maxCombo=0;hit=0;miss=0;particles=[];flash=[0,0,0,0];judge='';judgeT=0;opp=OPP.map(o=>({...o,score:Math.round(200+Math.random()*300)}));state='play';t0=performance.now();lastBeat=-1;step=0;startMusic();show('game');}
 function now(){return (performance.now()-t0)/1000;}
 function press(lane){if(state!=='play')return;flash[lane]=1;const t=now();let best=null,bd=9;
  for(const n of notes){if(n.done||n.lane!==lane)continue;const d=Math.abs(n.t-t);if(d<bd){bd=d;best=n;}}
@@ -80,13 +80,13 @@ function press(lane){if(state!=='play')return;flash[lane]=1;const t=now();let be
  else{combo=0;judge='MELESET 😅';}judgeT=performance.now();}
 function burst(lane){for(let i=0;i<14;i++)particles.push({x:laneX(lane),y:452,vx:(Math.random()-.5)*6,vy:-Math.random()*6-2,life:1,c:['#ffd23f','#ff4fa3','#35b6e8','#7CFC00'][i%4]});}
 function laneX(l){return 330+l*100;}
-function endGame(){state='result';stopMusic();const total=score+styleScore()*20;
+function endGame(){if(state==='result')return;state='result';stopMusic();const total=score+styleScore()*20;
  const rank=[{name:'KAMU',score:total},...opp].sort((a,b)=>b.score-a.score);
  const pos=rank.findIndex(r=>r.name==='KAMU')+1;const win=pos===1;
  $('resultTitle').textContent=win?'🏆 KAMU MENANG! SEPANGGUNG SAMA SLANK!':'Posisi #'+pos+' — Belum Sepanggung';
  $('resultBody').innerHTML=(win?'🎤🎸 Kamu naik panggung, pegang mic, nyanyi bareng Slank di depan semua Slankers! Momen legendaris!':'Jogetmu sudah seru, tapi lawan lebih heboh. Ganti outfit lebih keren & kejar combo lagi!')+
- '<br><br>⭐ Skor joget: <b>'+score+'</b> &nbsp; 👕 Bonus outfit: <b>'+(styleScore()*20)+'</b> ('+styleScore()+' poin gaya)<br>🔥 Combo maks: <b>'+maxCombo+'</b> &nbsp; ✅ Kena: '+hit+' &nbsp; ❌ Lewat: '+miss+
- '<br><br>'+rank.map((r,i)=>(i+1)+'. '+r.name+' — '+r.score).join('<br>');
+ '<br><br>🏁 <b>SKOR AKHIR: '+total+'</b><br>⭐ Skor joget: <b>'+score+'</b> &nbsp; 👕 Bonus outfit: <b>'+(styleScore()*20)+'</b> ('+styleScore()+' poin gaya)<br>🔥 Combo maks: <b>'+maxCombo+'</b> &nbsp; ✅ Kena: '+hit+' &nbsp; ❌ Lewat: '+miss+
+ '<br><br>'+rank.map((r,i)=>(i+1)+'. '+r.name+' — '+Math.round(r.score)).join('<br>');
  show('result');if(win)for(let i=0;i<80;i++)particles.push({x:Math.random()*W,y:-10,vx:(Math.random()-.5)*2,vy:Math.random()*3+1,life:2,c:['#ffd23f','#ff4fa3','#35b6e8','#7CFC00'][i%4]});}
 // music: generated rock loop
 function startMusic(){if(!musicOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
@@ -194,7 +194,8 @@ function buildPickers(){
  mk($('pickPants'),PANTS,'pants',p=>p.name+' (+'+p.style+')');mk($('pickAcc'),ACCS,'acc',a=>a.icon+' '+a.name+' (+'+a.style+')');
  $('styleBox').textContent=outfitLabel()+' — '+styleScore()+' poin gaya (bonus '+(styleScore()*20)+' skor)';
 }
-$('startBtn').onclick=startGame;$('againBtn').onclick=()=>{state='menu';show('menu');};
+function resetGame(){stopMusic();state='menu';sel={char:0,outfit:0,pants:0,acc:0};notes=[];score=0;combo=0;maxCombo=0;hit=0;miss=0;opp=[];particles=[];flash=[0,0,0,0];judge='';judgeT=0;lastBeat=-1;step=0;$('resultTitle').textContent='';$('resultBody').innerHTML='';buildPickers();show('menu');}
+$('startBtn').onclick=startGame;$('againBtn').onclick=resetGame;
 $('musicBtn').onclick=()=>{musicOn=!musicOn;$('musicBtn').textContent=musicOn?'🎸 Musik: ON':'🔇 Musik: OFF';if(!musicOn)stopMusic();};
 document.querySelectorAll('.laneBtn').forEach(b=>{const l=+b.dataset.lane;
  b.addEventListener('pointerdown',e=>{e.preventDefault();press(l);});});
