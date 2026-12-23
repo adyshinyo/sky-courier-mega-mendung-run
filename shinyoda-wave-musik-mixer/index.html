@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Shinyoda Wave Musik Mixer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#eef0ea; --panel:#ffffff; --panel2:#f4f6f0; --ink:#14161a; --muted:#5c6259;
+  --line:#dde1d5; --lime:#9bc400; --lime-ink:#2c3a00; --violet:#6c3df4; --pink:#e8327a;
+  --disc:#17181d; --disc-line:#2b2d36; --chip:#ecefe3; --shadow:0 18px 40px rgba(30,40,10,.10);
+  --track:#d8dccb;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c0d10; --panel:#15171c; --panel2:#1b1e25; --ink:#f2f4ec; --muted:#9aa08f;
+    --line:#262a33; --lime:#c6f02e; --lime-ink:#1d2a00; --violet:#9a72ff; --pink:#ff5c9e;
+    --disc:#101116; --disc-line:#262832; --chip:#20232c; --shadow:0 18px 44px rgba(0,0,0,.45);
+    --track:#2c303b;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.wordmark{font-weight:800;font-size:1.05rem;letter-spacing:.02em}
+.wordmark em{font-style:normal;color:var(--violet)}
+.wordmark .wave{color:var(--lime)}
+.tagline{color:var(--muted);font-size:.85rem;font-weight:600}
+.topbar .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:7px 13px;font-size:.8rem;font-weight:700;min-height:36px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--lime);box-shadow:0 0 0 4px color-mix(in srgb,var(--lime) 25%,transparent)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
+.grid>*{min-width:0}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.player{padding:22px}
+.stage{position:relative;border-radius:16px;background:var(--panel2);border:1px solid var(--line);
+  overflow:hidden;padding:20px 16px 8px}
+.disc-wrap{display:flex;justify-content:center;padding:6px 0 2px}
+.disc{width:min(230px,58vw);aspect-ratio:1;border-radius:50%;position:relative;flex:none;
+  background:
+    radial-gradient(circle at center, var(--pink) 0 17%, transparent 17.5%),
+    repeating-radial-gradient(circle at center, var(--disc) 0 3px, var(--disc-line) 3px 4px);
+  box-shadow:0 16px 34px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.05);
+  animation:spin 3.2s linear infinite;animation-play-state:paused}
+.disc::after{content:"";position:absolute;inset:46.5%;border-radius:50%;background:var(--panel2);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.disc .label{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+  color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+  padding-bottom:34%}
+.playing .disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.disc{animation:none}}
+#viz{display:block;width:100%;max-width:100%;height:104px}
+.now{margin-top:16px;text-align:center}
+.now .kicker{font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--violet)}
+.now h1{margin:4px 0 2px;font-size:clamp(1.5rem,4.5vw,2.1rem);line-height:1.12;font-weight:800;overflow-wrap:anywhere}
+.now .artist{color:var(--muted);font-weight:600}
+.seekrow{display:flex;align-items:center;gap:12px;margin-top:18px}
+.time{font-family:"JetBrains Mono",monospace;font-size:.82rem;font-weight:700;min-width:44px;text-align:center;color:var(--muted)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;flex:1;height:36px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;
+  background:linear-gradient(to right,var(--lime) var(--fill,0%),var(--track) var(--fill,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--ink);border:3px solid var(--panel);margin-top:-7px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--lime)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--panel)}
+.controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.ctl{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);
+  display:grid;place-items:center;transition:transform .12s,background .12s}
+.ctl:hover{transform:translateY(-1px)}
+.ctl svg{width:22px;height:22px;fill:currentColor}
+.ctl.small{width:44px;height:44px}
+.ctl.small svg{width:18px;height:18px}
+.ctl.toggle[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+#playBtn{width:72px;height:72px;background:var(--lime);border-color:var(--lime);color:var(--lime-ink);
+  box-shadow:0 10px 26px color-mix(in srgb,var(--lime) 45%,transparent)}
+#playBtn svg{width:30px;height:30px}
+.volrow{display:flex;align-items:center;gap:10px;margin-top:14px}
+.volrow .vlabel{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.volrow input{max-width:220px}
+.volval{font-family:"JetBrains Mono",monospace;font-size:.82rem;font-weight:700;min-width:42px}
+.side{display:grid;gap:16px;min-width:0}
+.panel{padding:20px;min-width:0;max-width:100%}
+.panel h2{margin:0 0 4px;font-size:1.12rem;font-weight:800}
+.panel .sub{color:var(--muted);font-size:.86rem;font-weight:600;margin:0 0 14px}
+.playlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.playlist li{min-width:0}
+.track{display:flex;align-items:center;gap:12px;width:100%;min-width:0;flex:1;text-align:left;background:var(--panel2);
+  border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:56px}
+.track:hover{border-color:var(--violet)}
+.track.active{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 12%,var(--panel2))}
+.track .num{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--muted);width:24px;text-align:center;flex:none}
+.track.active .num{color:var(--violet)}
+.track .meta{flex:1;min-width:0}
+.track .t{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track .a{display:block;color:var(--muted);font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{flex:none;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 8px;border-radius:99px;background:var(--chip);border:1px solid var(--line)}
+.badge.demo{color:var(--violet)}
+.badge.file{color:var(--pink)}
+.track .dur{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--muted);flex:none}
+.remove{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  display:grid;place-items:center;font-size:1rem;line-height:1}
+.eqbars{display:none;gap:2.5px;align-items:flex-end;height:16px;flex:none}
+.track.active.playing-track .eqbars{display:flex}
+.eqbars i{width:3.5px;background:var(--lime);border-radius:2px;animation:eq .7s ease-in-out infinite alternate}
+.eqbars i:nth-child(1){height:60%}.eqbars i:nth-child(2){height:100%;animation-delay:.15s}
+.eqbars i:nth-child(3){height:45%;animation-delay:.3s}.eqbars i:nth-child(4){height:80%;animation-delay:.45s}
+@keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){.eqbars i{animation:none}}
+.drop{margin-top:14px;border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center;
+  background:var(--panel2);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 12%,var(--panel2))}
+.drop p{margin:0 0 10px;font-weight:700}
+.drop .hint{color:var(--muted);font-size:.82rem;font-weight:600;margin:10px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--violet);color:#fff;border:0;
+  border-radius:999px;padding:12px 20px;font-weight:800;min-height:48px}
+.btn:hover{filter:brightness(1.08)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.preset{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:10px 16px;
+  font-weight:800;font-size:.85rem;min-height:44px}
+.preset[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.faders{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 22px}
+@media(max-width:520px){.faders{grid-template-columns:minmax(0,1fr)}}
+.fader{min-width:0}
+.fader label{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.88rem}
+.fader .val{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--violet);font-weight:700}
+.fader .desc{color:var(--muted);font-size:.76rem;font-weight:600;margin-top:-4px}
+.resetrow{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.note{color:var(--muted);font-size:.82rem;font-weight:600;line-height:1.55;margin:14px 2px 0}
+.status{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:11px 14px;font-size:.86rem;font-weight:700;display:none}
+.status.show{display:block}
+footer{margin-top:20px;color:var(--muted);font-size:.82rem;font-weight:600;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+
+<style id="upgradeCss">
+body[data-theme="mendung"]{--bg:#071426;--panel:#0d2138;--panel2:#102a47;--ink:#f7ead0;--muted:#b8c7d9;--line:#274a6b;--lime:#e8b64c;--lime-ink:#241600;--violet:#3e8fd9;--pink:#e8b64c;--chip:#143354;--track:#274a6b}
+body[data-theme="neon"]{--bg:#120722;--panel:#1d0b36;--panel2:#28104a;--ink:#fff;--muted:#c9b8ff;--line:#4b2382;--lime:#00f5c8;--lime-ink:#00251d;--violet:#a855f7;--pink:#ff2e88;--chip:#2d1352;--track:#4b2382}
+body[data-theme="sunset"]{--bg:#2a1008;--panel:#3d1a0d;--panel2:#4d2211;--ink:#fff3e6;--muted:#f0c9a8;--line:#7a3c1c;--lime:#ffb020;--lime-ink:#331d00;--violet:#ff5a3c;--pink:#ff2e63;--chip:#552813;--track:#7a3c1c}
+body[data-theme="mint"]{--bg:#e7f7ef;--panel:#fff;--panel2:#dff3e8;--ink:#0d2b1d;--muted:#4d7261;--line:#bfe3d0;--lime:#00b978;--lime-ink:#fff;--violet:#0077b6;--pink:#ff5d8f;--chip:#d8f0e4;--track:#bfe3d0}
+body[data-theme="mono"]{--bg:#111;--panel:#1b1b1b;--panel2:#242424;--ink:#f5f5f5;--muted:#aaa;--line:#3a3a3a;--lime:#fff;--lime-ink:#111;--violet:#ccc;--pink:#888;--chip:#2a2a2a;--track:#3a3a3a}
+body[data-theme="rock"]{--bg:#160607;--panel:#241012;--panel2:#30161a;--ink:#ffecec;--muted:#d8aaaa;--line:#5c232a;--lime:#ff3131;--lime-ink:#fff;--violet:#ff7a00;--pink:#ffd166;--chip:#3a1a1f;--track:#5c232a}
+.upgrade{margin-top:16px;padding:20px}.upgrade h2{margin:0 0 4px}.upgrade .sub{color:var(--muted);font-weight:600}
+.stylegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:14px}
+.stylebox{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stylebox h3{margin:0 0 10px;font-size:.9rem;text-transform:uppercase;letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chipbtn{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:9px 13px;font-weight:800;min-height:42px}
+.chipbtn[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.lyrics{margin-top:16px;background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;max-height:470px;overflow:auto}
+.lyrics .prev,.lyrics .next{color:var(--muted);font-weight:700;min-height:1.4em}
+.lyrics .cur{font-size:clamp(1.25rem,4vw,2rem);font-weight:900;line-height:1.25;margin:8px 0;color:var(--ink)}
+.lyrics textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px;font:inherit}
+#vizOverlay{display:none;width:100%;height:104px}
+body[data-anim="circle"] #viz,body[data-anim="wave"] #viz,body[data-anim="mirror"] #viz,body[data-anim="particles"] #viz{display:none}
+body[data-anim="circle"] #vizOverlay,body[data-anim="wave"] #vizOverlay,body[data-anim="mirror"] #vizOverlay,body[data-anim="particles"] #vizOverlay{display:block}
+body[data-anim="pulse"] .playing .disc{animation:spin 3.2s linear infinite,pulseDisc .8s ease-in-out infinite alternate}
+body[data-anim="orbit"] .playing .disc{animation:spin 5s linear infinite,orbitDisc 2.4s ease-in-out infinite alternate}
+body[data-anim="none"] .disc{animation:none!important}
+@keyframes pulseDisc{from{scale:1}to{scale:1.06}}@keyframes orbitDisc{from{translate:-14px 0}to{translate:14px 0}}
+body[data-layout="stage"] .grid{grid-template-columns:1fr}body[data-layout="stage"] .disc{width:min(340px,72vw)}body[data-layout="stage"] .side{grid-template-columns:1fr 1fr}
+body[data-layout="mini"] .disc{width:110px}body[data-layout="mini"] #viz,body[data-layout="mini"] #vizOverlay{height:56px}body[data-layout="mini"] .player{padding:14px}
+body[data-layout="lyrics"] .grid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}body[data-layout="lyrics"] .lyrics{max-height:520px}body[data-layout="lyrics"] .lyrics .cur{font-size:clamp(1.6rem,5vw,2.6rem)}
+@media(max-width:880px){body[data-layout="stage"] .side,body[data-layout="lyrics"] .grid{grid-template-columns:1fr}}
+.boosterVal{font-family:"JetBrains Mono",monospace;color:var(--violet);font-weight:800}
+.progrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.probox{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px}.probox h3{margin:0 0 8px}.probox p{color:var(--muted);font-weight:650;line-height:1.45}.probox input[type=range]{width:100%}.prostatus{font-weight:850;color:var(--lime);min-height:1.4em}.probox .btn{margin:3px 2px}
+
+</style>
+</head>
+<body data-theme="mendung" data-anim="bars" data-layout="classic">
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="wordmark">SHINYODA <em>WAVE</em> <span class="wave">〰</span></div>
+      <div class="tagline">Pemutar musik + mixer, langsung dari browser kamu</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill"><span class="dot" id="liveDot"></span><span id="liveText">Siap diputar</span></span>
+  </div>
+
+  <div class="grid">
+    <section class="card player" id="playerCard" aria-label="Pemutar musik">
+      <div class="stage">
+        <div class="disc-wrap">
+          <div class="disc" aria-hidden="true"><div class="label" id="discLabel">Wave</div></div>
+        </div>
+        <canvas id="viz" aria-label="Visualizer frekuensi musik" role="img"></canvas>
+      </div>
+
+      <div class="now">
+        <div class="kicker" id="nowKicker">Lagu demo bawaan</div>
+        <h1 id="nowTitle">Neon Senja</h1>
+        <div class="artist" id="nowArtist">Shinyoda Wave Ensemble</div>
+      </div>
+
+      <div class="seekrow">
+        <span class="time" id="curTime">0:00</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Geser posisi lagu">
+        <span class="time" id="durTime">0:00</span>
+      </div>
+
+      <div class="controls">
+        <button class="ctl small toggle" id="shuffleBtn" aria-pressed="false" aria-label="Acak urutan lagu" title="Acak">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.2 5.4 4H2v2.4h2.5l4.4 4.5 1.7-1.7zM14.6 13.5l-1.8 1.8 2.3 2.3H12v2.4h4.1l2 2 1.7-1.7-5.2-5.2zM21.8 4h-3.4l-2.6 2.6 1.7 1.7 1.5-1.5v3.2h2.4V4.2c0-.1-.1-.2-.4-.2h.8zM15.1 8.3 13.4 6.6 8.9 11.1l-4.4 4.5H2V18h3.4l5.2-5.2 4.5-4.5zM18.6 14l-1.7 1.7 1.7 1.7 1.7-1.7L18.6 14z"/></svg>
+        </button>
+        <button class="ctl" id="prevBtn" aria-label="Lagu sebelumnya">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>
+        </button>
+        <button class="ctl" id="playBtn" aria-label="Putar">
+          <svg viewBox="0 0 24 24" id="playIcon" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+        </button>
+        <button class="ctl" id="nextBtn" aria-label="Lagu berikutnya">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg>
+        </button>
+        <button class="ctl small toggle" id="repeatBtn" aria-pressed="false" aria-label="Ulangi lagu ini" title="Ulangi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4V7.8H8.5a3 3 0 0 0-3 3v3H3.2v-3a5.3 5.3 0 0 1 5.3-5.3H17V2.5zM7 21.5 3 17.5l4-4v2.7h8.5a3 3 0 0 0 3-3v-3h2.3v3a5.3 5.3 0 0 1-5.3 5.3H7v2.7z"/></svg>
+        </button>
+      </div>
+
+      <div class="volrow">
+        <span class="vlabel">Volume</span>
+        <input type="range" id="volume" min="0" max="100" value="85" step="1" aria-label="Volume">
+        <span class="volval" id="volVal">85%</span>
+      </div>
+
+      <div class="status" id="statusBox" role="status" aria-live="polite"></div>
+    </section>
+
+    <div class="side">
+      <section class="card panel" aria-label="Daftar putar">
+        <h2>Daftar Putar</h2>
+        <p class="sub">4 lagu demo dibuat langsung oleh synthesizer browser. Tambahkan file musikmu sendiri di bawah.</p>
+        <ol class="playlist" id="playlist"></ol>
+        <div class="drop" id="dropZone">
+          <p>Seret file musik ke sini</p>
+          <button class="btn" id="uploadBtn" type="button">＋ Pilih File Musik</button>
+          <p class="hint">MP3, WAV, OGG, M4A — file hanya diputar di perangkat ini, tidak diunggah ke mana pun.</p>
+          <input type="file" id="fileInput" accept="audio/*" multiple class="sr" aria-label="Pilih file musik">
+        </div>
+      </section>
+
+      <section class="card panel" aria-label="Mixer">
+        <h2>Mixer</h2>
+        <p class="sub">Geser sambil lagu jalan — semua efek langsung terdengar.</p>
+        <div class="presets" id="presets" role="group" aria-label="Preset mixer">
+          <button class="preset" data-preset="flat" aria-pressed="true">Flat</button>
+          <button class="preset" data-preset="bass" aria-pressed="false">Bass Boost</button>
+          <button class="preset" data-preset="vocal" aria-pressed="false">Vokal Jernih</button>
+          <button class="preset" data-preset="club" aria-pressed="false">Club</button>
+          <button class="preset" data-preset="lofi" aria-pressed="false">Lo-fi Santai</button>
+        </div>
+        <div class="faders">
+          <div class="fader">
+            <label for="eqBass">Bass <span class="val" id="eqBassVal">0 dB</span></label>
+            <input type="range" id="eqBass" min="-12" max="12" value="0" step="0.5">
+            <div class="desc">Dentuman rendah 200 Hz</div>
+          </div>
+          <div class="fader">
+            <label for="eqMid">Mid <span class="val" id="eqMidVal">0 dB</span></label>
+            <input type="range" id="eqMid" min="-12" max="12" value="0" step="0.5">
+            <div class="desc">Vokal &amp; instrumen 1 kHz</div>
+          </div>
+          <div class="fader">
+            <label for="eqTreble">Treble <span class="val" id="eqTrebleVal">0 dB</span></label>
+            <input type="range" id="eqTreble" min="-12" max="12" value="0" step="0.5">
+            <div class="desc">Kilau tinggi 4 kHz</div>
+          </div>
+          <div class="fader">
+            <label for="reverb">Reverb <span class="val" id="reverbVal">12%</span></label>
+            <input type="range" id="reverb" min="0" max="100" value="12" step="1">
+            <div class="desc">Gema ruang konser</div>
+          </div>
+          <div class="fader">
+            <label for="tempo">Tempo <span class="val" id="tempoVal">100%</span></label>
+            <input type="range" id="tempo" min="50" max="150" value="100" step="1">
+            <div class="desc">Kecepatan putar lagu</div>
+          </div>
+          <div class="fader">
+            <label for="pitch">Pitch <span class="val" id="pitchVal">0 nada</span></label>
+            <input type="range" id="pitch" min="-6" max="6" value="0" step="1">
+            <div class="desc">Naik/turun nada (semitone)</div>
+          </div>
+          <div class="fader">
+            <label for="crossfade">Crossfade <span class="val" id="crossfadeVal">2,0 dtk</span></label>
+            <input type="range" id="crossfade" min="0" max="8" value="2" step="0.5">
+            <div class="desc">Lagu lama &amp; baru menyatu saat berganti</div>
+          </div>
+        </div>
+        <div class="resetrow">
+          <button class="btn ghost" id="resetMixer" type="button">↺ Reset Mixer</button>
+        </div>
+        <p class="note">Catatan pitch: pada file musik, mengubah pitch ikut mengubah kecepatan seperti kaset diputar cepat/lambat. Pada lagu demo, pitch dan tempo bisa diatur terpisah.</p>
+      </section>
+    </div>
+  </div>
+
+  
+<section class="card upgrade" aria-label="Gaya dan lirik">
+<h2>🎛️ Gaya, Booster & Lirik</h2><p class="sub">Mixer dibuat berbeda: tema, animasi, tampilan pemutar, dan lirik bisa diganti-ganti.</p>
+<div class="stylegrid">
+<div class="stylebox"><h3>🔊 Bass Booster <span class="boosterVal" id="boosterVal">0%</span></h3>
+<input type="range" id="booster" min="0" max="100" value="0" aria-label="Bass booster">
+<div class="chips"><button class="chipbtn" data-boost="0">Mati</button><button class="chipbtn" data-boost="40">Hangat</button><button class="chipbtn" data-boost="75">Nendang</button><button class="chipbtn" data-boost="100">MAX 🔥</button></div></div>
+<div class="stylebox"><h3>🎨 Tema</h3><div class="chips" id="themeChips">
+<button class="chipbtn" data-theme="mendung">☁️ Mega Mendung</button><button class="chipbtn" data-theme="neon">💜 Neon</button><button class="chipbtn" data-theme="sunset">🌇 Sunset</button><button class="chipbtn" data-theme="mint">🌿 Mint</button><button class="chipbtn" data-theme="mono">⚫ Mono</button><button class="chipbtn" data-theme="rock">🔥 Rock</button><button class="chipbtn" data-theme="">↺ Asli</button></div></div>
+<div class="stylebox"><h3>✨ Animasi</h3><div class="chips" id="animChips">
+<button class="chipbtn" data-anim="bars">📊 Bar</button><button class="chipbtn" data-anim="circle">⭕ Lingkaran</button><button class="chipbtn" data-anim="wave">〰️ Gelombang</button><button class="chipbtn" data-anim="mirror">🪞 Cermin</button><button class="chipbtn" data-anim="particles">✨ Partikel</button><button class="chipbtn" data-anim="pulse">💓 Denyut</button><button class="chipbtn" data-anim="orbit">🪐 Orbit</button><button class="chipbtn" data-anim="none">⏸️ Mati</button></div></div>
+<div class="stylebox"><h3>📱 Pemutar</h3><div class="chips" id="layoutChips">
+<button class="chipbtn" data-layout="classic">🎧 Klasik</button><button class="chipbtn" data-layout="stage">🎤 Panggung</button><button class="chipbtn" data-layout="mini">🤏 Mini</button><button class="chipbtn" data-layout="lyrics">🎤 Fokus Lirik</button></div></div>
+</div>
+
+<div class="progrid" id="proBox">
+ <div class="probox"><h3>💾 Playlist Tersimpan</h3><p>Simpan urutan lagu + file upload di perangkat ini (IndexedDB). Buka lagi nanti, playlist dipulihkan otomatis.</p>
+ <button class="btn" id="savePlaylist" type="button">Simpan Playlist</button><button class="btn ghost" id="loadPlaylist" type="button">Pulihkan</button><button class="btn ghost" id="clearPlaylist" type="button">Hapus Simpanan</button>
+ <div class="prostatus" id="playlistStatus">Belum ada simpanan dicek.</div></div>
+ <div class="probox"><h3>🌙 Sleep Timer</h3><p>Musik berhenti otomatis, volume mengecil di 10 detik terakhir.</p>
+ <div class="chips" id="sleepChips"><button class="chipbtn" data-sleep="0">Mati</button><button class="chipbtn" data-sleep="5">Tes 5 dtk</button><button class="chipbtn" data-sleep="300">5 mnt</button><button class="chipbtn" data-sleep="900">15 mnt</button><button class="chipbtn" data-sleep="1800">30 mnt</button><button class="chipbtn" data-sleep="3600">60 mnt</button></div>
+ <div class="prostatus" id="sleepStatus">Sleep timer mati.</div></div>
+ <div class="probox"><h3>🎤 Karaoke — Kurangi Vokal <span class="boosterVal" id="karaokeVal">0%</span></h3>
+ <input type="range" id="karaoke" min="0" max="100" value="0" aria-label="Kurangi vokal karaoke">
+ <div class="chips"><button class="chipbtn" data-karaoke="0">Mati</button><button class="chipbtn" data-karaoke="55">Ringan</button><button class="chipbtn" data-karaoke="80">Karaoke</button><button class="chipbtn" data-karaoke="100">Maks</button></div>
+ <p>Paling terasa di file stereo dengan vokal di tengah. Bass tetap dijaga. Lagu demo mono bisa ikut mengecil.</p>
+ <div class="prostatus" id="karaokeStatus">Karaoke mati.</div></div>
+</div>
+<div class="lyrics" aria-label="Lirik lagu">
+<div class="prev" id="lyrPrev"></div><div class="cur" id="lyrCur">🎤 Lirik akan tampil di sini</div><div class="next" id="lyrNext">Upload file .lrc (sinkron waktu) atau .txt, atau ketik manual di bawah.</div>
+<p><button class="btn" id="lyrUploadBtn" type="button">📄 Upload Lirik .lrc/.txt</button>
+<input type="file" id="lyrFile" accept=".lrc,.txt,text/plain" class="sr">
+<button class="btn ghost" id="lyrDemo" type="button">▶ Contoh Lirik Demo</button></p>
+<textarea id="lyrManual" placeholder="Ketik / tempel lirik manual di sini, satu baris per baris..."></textarea>
+<p><button class="btn ghost" id="lyrApply" type="button">Pakai Lirik Manual</button></p>
+</div></section>
+<footer>Tekan spasi untuk putar/jeda · Shinyoda Wave — dibuat untuk didengar, bukan cuma dilihat.</footer>
+</div>
+
+<script>
+"use strict";
+/* ============ Data lagu demo (disintesis langsung, tanpa file) ============ */
+// Akor per bar: [nada dasar bass (MIDI), [nada akor...]]
+var DEMOS = [
+  { id:"demo1", type:"demo", title:"Neon Senja", artist:"Shinyoda Wave Ensemble · Synthwave 102 BPM",
+    bpm:102, bars:16, wave:"sawtooth", leadWave:"square", padGain:.10, arpGain:.16, bassGain:.34,
+    chords:[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[43,[55,59,62]]],
+    kick:[0,4,8,12], snare:[4,12], hat:[2,6,10,14], bassPat:[0,0,12,0,0,0,12,0],
+    arpPat:[0,1,2,1,0,1,2,3,2,1,0,1,2,1,2,1] },
+  { id:"demo2", type:"demo", title:"Kopi Pagi Lo-fi", artist:"Shinyoda Wave Ensemble · Lo-fi 76 BPM",
+    bpm:76, bars:16, wave:"triangle", leadWave:"sine", padGain:.16, arpGain:.13, bassGain:.30,
+    chords:[[50,[57,60,64,65]],[43,[55,59,62,65]],[48,[55,60,64,67]],[45,[57,60,64,67]]],
+    kick:[0,10], snare:[4,12], hat:[0,4,8,12], bassPat:[0,-1,-1,7,-1,-1,0,-1],
+    arpPat:[0,2,1,3,2,0,3,1,0,2,1,3,2,1,0,-1] },
+  { id:"demo3", type:"demo", title:"Gaspol Tengah Malam", artist:"Shinyoda Wave Ensemble · Club 128 BPM",
+    bpm:128, bars:16, wave:"sawtooth", leadWave:"sawtooth", padGain:.07, arpGain:.13, bassGain:.40,
+    chords:[[40,[52,55,59]],[40,[52,55,59]],[43,[55,59,62]],[45,[57,60,64]]],
+    kick:[0,4,8,12], snare:[4,12], hat:[2,6,10,14], bassPat:[0,12,0,12,0,12,0,10],
+    arpPat:[0,1,2,3,2,1,0,1,2,3,2,1,0,2,1,0] },
+  { id:"demo4", type:"demo", title:"Hujan di Sumber", artist:"Shinyoda Wave Ensemble · Chill 88 BPM",
+    bpm:88, bars:16, wave:"sine", leadWave:"triangle", padGain:.15, arpGain:.15, bassGain:.28,
+    chords:[[48,[60,64,67]],[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]]],
+    kick:[0,8], snare:[8], hat:[4,12], bassPat:[0,-1,7,-1,0,-1,7,-1],
+    arpPat:[0,-1,1,-1,2,-1,1,-1,0,-1,1,-1,2,3,2,1] }
+];
+function demoDuration(d){ return d.bars*4*60/d.bpm; }
+
+var tracks = DEMOS.map(function(d){
+  return { id:d.id, type:"demo", title:d.title, artist:d.artist, duration:demoDuration(d), demo:d };
+});
+var currentIndex = 0;
+var isPlaying = false;
+var shuffle = false, repeatOne = false;
+var mixer = { bass:0, mid:0, treble:0, reverb:.12, tempo:1, pitch:0, crossfade:2, volume:.85 };
+
+/* ============ Audio graph ============ */
+var ctx=null, eqIn, eqBass, eqMid, eqTreble, dryGain, wetGain, convolver, analyser, master;
+function ensureCtx(){
+  if(ctx) return ctx;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  ctx = new AC();
+  eqIn = ctx.createGain();
+  eqBass = ctx.createBiquadFilter(); eqBass.type="lowshelf"; eqBass.frequency.value=200;
+  eqMid = ctx.createBiquadFilter(); eqMid.type="peaking"; eqMid.frequency.value=1000; eqMid.Q.value=.9;
+  eqTreble = ctx.createBiquadFilter(); eqTreble.type="highshelf"; eqTreble.frequency.value=4000;
+  dryGain = ctx.createGain(); wetGain = ctx.createGain();
+  convolver = ctx.createConvolver(); convolver.buffer = makeImpulse(2.4, 2.6);
+  analyser = ctx.createAnalyser(); analyser.fftSize=256; analyser.smoothingTimeConstant=.82;
+  var comp = ctx.createDynamicsCompressor();
+  comp.threshold.value=-14; comp.ratio.value=6;
+  master = ctx.createGain();
+  eqIn.connect(eqBass); eqBass.connect(eqMid); eqMid.connect(eqTreble);
+  eqTreble.connect(dryGain); dryGain.connect(analyser);
+  eqTreble.connect(convolver); convolver.connect(wetGain); wetGain.connect(analyser);
+  analyser.connect(comp); comp.connect(master); master.connect(ctx.destination);
+  applyMixer();
+  return ctx;
+}
+function makeImpulse(dur, decay){
+  var rate=ctx.sampleRate, len=Math.floor(rate*dur), buf=ctx.createBuffer(2,len,rate);
+  for(var ch=0;ch<2;ch++){ var d=buf.getChannelData(ch);
+    for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);
+  }
+  return buf;
+}
+function applyMixer(){
+  if(!ctx) return;
+  var t=ctx.currentTime;
+  eqBass.gain.setTargetAtTime(mixer.bass,t,.03);
+  eqMid.gain.setTargetAtTime(mixer.mid,t,.03);
+  eqTreble.gain.setTargetAtTime(mixer.treble,t,.03);
+  wetGain.gain.setTargetAtTime(mixer.reverb*.9,t,.03);
+  dryGain.gain.setTargetAtTime(1-mixer.reverb*.35,t,.03);
+  master.gain.setTargetAtTime(mixer.volume,t,.03);
+  if(active && active.kind==="file") applyRate(active);
+}
+function applyRate(inst){
+  var rate = mixer.tempo * Math.pow(2, mixer.pitch/12);
+  inst.el.playbackRate = Math.min(4, Math.max(.25, rate));
+  try{ inst.el.preservesPitch=false; inst.el.mozPreservesPitch=false; inst.el.webkitPreservesPitch=false; }catch(e){}
+}
+
+/* ============ Instance pemutaran (mendukung crossfade tumpang tindih) ============ */
+var active=null; // instance utama yang ditampilkan UI
+function midiHz(m){ return 440*Math.pow(2,(m-69)/12); }
+
+function startInstance(track, offsetSec, fadeIn){
+  ensureCtx();
+  var inst = { track:track, kind:track.type, gain:ctx.createGain(), stopped:false };
+  inst.gain.connect(eqIn);
+  var t=ctx.currentTime;
+  if(fadeIn>0){ inst.gain.gain.setValueAtTime(0.0001,t);
+    inst.gain.gain.exponentialRampToValueAtTime(1,t+fadeIn);
+  } else inst.gain.gain.value=1;
+
+  if(track.type==="file"){
+    var el=new Audio(); el.src=track.url; el.preload="auto"; el.crossOrigin="anonymous";
+    inst.el=el;
+    inst.src=ctx.createMediaElementSource(el);
+    inst.src.connect(inst.gain);
+    applyRate(inst);
+    el.addEventListener("loadedmetadata",function(){
+      if(isFinite(el.duration)){ track.duration=el.duration; renderPlaylist(); updateTimes(); }
+      if(offsetSec>0) try{ el.currentTime=offsetSec; }catch(e){}
+    });
+    el.addEventListener("ended",function(){ if(inst===active) onTrackEnded(); });
+    el.addEventListener("error",function(){
+      if(inst===active) showStatus("File ini tidak bisa diputar di browser ini. Coba format MP3/WAV/OGG lain ya.");
+    });
+    if(offsetSec>0){ el.addEventListener("canplay",function h(){ el.removeEventListener("canplay",h);
+      try{ el.currentTime=offsetSec; }catch(e){} }); }
+    var p=el.play(); if(p&&p.catch) p.catch(function(){});
+  } else {
+    var d=track.demo;
+    inst.demo=d;
+    inst.stepDur=60/d.bpm/4;
+    inst.totalSteps=d.bars*16;
+    inst.step=Math.min(inst.totalSteps-1, Math.max(0, Math.floor(offsetSec/inst.stepDur)));
+    inst.nextTime=ctx.currentTime+0.06;
+    inst.timer=setInterval(function(){ scheduleDemo(inst); },25);
+    scheduleDemo(inst);
+  }
+  return inst;
+}
+function stopInstance(inst, fadeOut){
+  if(!inst || inst.stopped) return;
+  inst.stopped=true;
+  var t=ctx.currentTime;
+  try{
+    inst.gain.gain.cancelScheduledValues(t);
+    inst.gain.gain.setValueAtTime(Math.max(inst.gain.gain.value,.0001),t);
+    if(fadeOut>0) inst.gain.gain.exponentialRampToValueAtTime(.0001,t+fadeOut);
+    else inst.gain.gain.value=0;
+  }catch(e){}
+  setTimeout(function(){
+    if(inst.timer) clearInterval(inst.timer);
+    if(inst.el){ try{ inst.el.pause(); inst.el.removeAttribute("src"); inst.el.load(); }catch(e){} }
+    try{ inst.gain.disconnect(); }catch(e){}
+  }, Math.max(60, fadeOut*1000+80));
+}
+function scheduleDemo(inst){
+  if(inst.stopped || !isPlaying) return;
+  var d=inst.demo;
+  while(inst.nextTime < ctx.currentTime + 0.14){
+    if(inst.step >= inst.totalSteps){
+      if(inst===active){
+        var waitMs=Math.max(0,(inst.nextTime-ctx.currentTime)*1000);
+        setTimeout(function(){ if(inst===active && isPlaying) onTrackEnded(); }, waitMs);
+      }
+      if(inst.timer) clearInterval(inst.timer);
+      return;
+    }
+    scheduleStep(inst, inst.step, inst.nextTime);
+    inst.step++;
+    inst.nextTime += inst.stepDur / mixer.tempo;
+  }
+}
+function env(g,t,peak,dur){
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(peak,.0002),t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+}
+function tone(inst,t,freq,type,peak,dur,detune){
+  var o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type; o.frequency.value=freq; if(detune) o.detune.value=detune;
+  env(g,t,peak,dur); o.connect(g); g.connect(inst.gain);
+  o.start(t); o.stop(t+dur+.05);
+}
+function noiseHit(inst,t,peak,dur,filterType,freq){
+  var len=Math.max(1,Math.floor(ctx.sampleRate*dur));
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate), ch=buf.getChannelData(0);
+  for(var i=0;i<len;i++) ch[i]=Math.random()*2-1;
+  var src=ctx.createBufferSource(); src.buffer=buf;
+  var f=ctx.createBiquadFilter(); f.type=filterType; f.frequency.value=freq;
+  var g=ctx.createGain(); env(g,t,peak,dur);
+  src.connect(f); f.connect(g); g.connect(inst.gain);
+  src.start(t); src.stop(t+dur+.02);
+}
+function kick(inst,t){
+  var o=ctx.createOscillator(), g=ctx.createGain();
+  o.type="sine";
+  o.frequency.setValueAtTime(150,t);
+  o.frequency.exponentialRampToValueAtTime(42,t+.12);
+  env(g,t,.85,.24);
+  o.connect(g); g.connect(inst.gain); o.start(t); o.stop(t+.3);
+}
+function scheduleStep(inst, step, t){
+  var d=inst.demo, bar=Math.floor(step/16), s=step%16;
+  var chord=d.chords[bar % d.chords.length];
+  var root=chord[0], tones=chord[1], semi=mixer.pitch;
+  if(d.kick.indexOf(s)>=0) kick(inst,t);
+  if(d.snare.indexOf(s)>=0) noiseHit(inst,t,.30,.16,"bandpass",1800);
+  if(d.hat.indexOf(s)>=0) noiseHit(inst,t,.10,.05,"highpass",7000);
+  if(s===0){ // pad akor satu bar
+    var barDur=inst.stepDur*16/mixer.tempo;
+    tones.forEach(function(n){
+      tone(inst,t,midiHz(n+semi),d.wave,d.padGain,barDur,-6);
+      tone(inst,t,midiHz(n+semi),d.wave,d.padGain*.7,barDur,6);
+    });
+  }
+  if(s%2===0){
+    var bp=d.bassPat[(s/2)%d.bassPat.length];
+    if(bp>=0) tone(inst,t,midiHz(root+bp+semi),"triangle",d.bassGain,inst.stepDur*1.8/mixer.tempo);
+  }
+  var ap=d.arpPat[s%d.arpPat.length];
+  if(ap>=0){
+    var note=tones[ap%tones.length]+12*(ap>=tones.length?1:0);
+    tone(inst,t,midiHz(note+12+semi),d.leadWave,d.arpGain,inst.stepDur*1.6/mixer.tempo);
+  }
+}
+function instancePosition(inst){
+  if(!inst) return 0;
+  if(inst.kind==="file") return inst.el.currentTime||0;
+  return Math.min(inst.track.duration, inst.step*inst.stepDur);
+}
+function instanceDuration(inst){
+  if(!inst) return tracks[currentIndex].duration||0;
+  if(inst.kind==="file" && isFinite(inst.el.duration) && inst.el.duration>0) return inst.el.duration;
+  return inst.track.duration||0;
+}
+
+/* ============ Transport ============ */
+var $=function(id){ return document.getElementById(id); };
+function fmt(sec){
+  if(!isFinite(sec)||sec<0) sec=0;
+  var m=Math.floor(sec/60), s=Math.floor(sec%60);
+  return m+":"+(s<10?"0":"")+s;
+}
+function showStatus(msg){
+  var b=$("statusBox"); b.textContent=msg; b.classList.add("show");
+  clearTimeout(showStatus._t);
+  showStatus._t=setTimeout(function(){ b.classList.remove("show"); },5200);
+}
+function setPlayingUI(){
+  $("playerCard").classList.toggle("playing",isPlaying);
+  $("playIcon").innerHTML = isPlaying
+    ? '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>'
+    : '<path d="M7 4.5v15l13-7.5z"/>';
+  $("playBtn").setAttribute("aria-label", isPlaying?"Jeda":"Putar");
+  $("liveDot").classList.toggle("on",isPlaying);
+  $("liveText").textContent = isPlaying ? "Sedang memutar" : "Siap diputar";
+  renderPlaylist();
+}
+function playTrack(index, opts){
+  opts=opts||{};
+  ensureCtx();
+  if(ctx.state==="suspended") ctx.resume();
+  currentIndex=((index%tracks.length)+tracks.length)%tracks.length;
+  var track=tracks[currentIndex];
+  var fade = opts.instant?0:mixer.crossfade;
+  var old=active;
+  isPlaying=true;
+  active=startInstance(track, opts.offset||0, old?fade:Math.min(fade,.6));
+  if(old && old!==active) stopInstance(old, fade);
+  updateNowPlaying();
+  setPlayingUI();
+  if(opts.announce!==false)
+    showStatus("▶ "+track.title+" — "+track.artist.split("·")[0].trim());
+}
+function pausePlayback(){
+  if(!active) return;
+  isPlaying=false;
+  if(active.kind==="file") active.el.pause();
+  if(ctx && ctx.state==="running") ctx.suspend();
+  setPlayingUI();
+}
+function resumePlayback(){
+  ensureCtx();
+  isPlaying=true;
+  var p=ctx.resume();
+  function go(){
+    if(active && active.kind==="file"){ var pr=active.el.play(); if(pr&&pr.catch)pr.catch(function(){}); }
+    if(active && active.kind==="demo"){
+      active.nextTime=ctx.currentTime+0.06;
+      if(active.timer) clearInterval(active.timer);
+      active.timer=setInterval(function(){ scheduleDemo(active); },25);
+      scheduleDemo(active);
+    }
+  }
+  if(p&&p.then) p.then(go); else go();
+  setPlayingUI();
+}
+function togglePlay(){
+  if(!active){ playTrack(currentIndex,{instant:false}); return; }
+  if(isPlaying) pausePlayback(); else resumePlayback();
+}
+function nextIndex(auto){
+  if(repeatOne && auto) return currentIndex;
+  if(shuffle && tracks.length>1){
+    var n; do{ n=Math.floor(Math.random()*tracks.length); }while(n===currentIndex);
+    return n;
+  }
+  return (currentIndex+1)%tracks.length;
+}
+function onTrackEnded(){
+  if(repeatOne){ playTrack(currentIndex,{}); return; }
+  playTrack(nextIndex(true),{});
+}
+function updateNowPlaying(){
+  var t=tracks[currentIndex];
+  $("nowTitle").textContent=t.title;
+  $("nowArtist").textContent=t.artist;
+  $("nowKicker").textContent = t.type==="demo" ? "Lagu demo bawaan" : "File dari perangkatmu";
+  $("discLabel").textContent = t.title.split(" ")[0];
+  $("durTime").textContent=fmt(t.duration);
+  document.title=t.title+" · Shinyoda Wave";
+}
+
+/* ============ Playlist UI ============ */
+function renderPlaylist(){
+  var ol=$("playlist"); ol.innerHTML="";
+  tracks.forEach(function(t,i){
+    var li=document.createElement("li");
+    li.style.display="flex"; li.style.gap="8px"; li.style.alignItems="stretch";
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="track"+(i===currentIndex?" active":"")+(i===currentIndex&&isPlaying?" playing-track":"");
+    btn.setAttribute("aria-label","Putar "+t.title);
+    if(i===currentIndex) btn.setAttribute("aria-current","true");
+    btn.innerHTML='<span class="num">'+(i+1)+'</span>'+
+      '<span class="meta"><span class="t"></span><span class="a"></span></span>'+
+      '<span class="eqbars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'+
+      '<span class="badge '+(t.type==="demo"?"demo":"file")+'">'+(t.type==="demo"?"Demo":"File")+'</span>'+
+      '<span class="dur">'+(t.duration?fmt(t.duration):"--:--")+'</span>';
+    btn.querySelector(".t").textContent=t.title;
+    btn.querySelector(".a").textContent=t.artist;
+    btn.addEventListener("click",function(){
+      if(i===currentIndex && active){ togglePlay(); }
+      else playTrack(i,{});
+    });
+    li.appendChild(btn);
+    if(t.type==="file"){
+      var rm=document.createElement("button");
+      rm.type="button"; rm.className="remove"; rm.textContent="✕";
+      rm.setAttribute("aria-label","Hapus "+t.title+" dari daftar");
+      rm.addEventListener("click",function(){ removeTrack(i); });
+      li.appendChild(rm);
+    }
+    ol.appendChild(li);
+  });
+}
+function removeTrack(i){
+  var t=tracks[i];
+  if(t.url) URL.revokeObjectURL(t.url);
+  var wasActive = i===currentIndex;
+  tracks.splice(i,1);
+  if(wasActive){
+    if(active){ stopInstance(active,0); active=null; }
+    isPlaying=false;
+    currentIndex=Math.min(currentIndex,tracks.length-1);
+    updateNowPlaying(); setPlayingUI();
+  } else if(i<currentIndex) currentIndex--;
+  renderPlaylist();
+  showStatus("“"+t.title+"” dihapus dari daftar putar.");
+}
+function addFiles(fileList){
+  var files=Array.prototype.slice.call(fileList||[]).filter(function(f){
+    return f.type.indexOf("audio")===0 || /\.(mp3|wav|ogg|m4a|flac|aac)$/i.test(f.name);
+  });
+  if(!files.length){ showStatus("Tidak ada file audio yang dikenali. Pilih MP3, WAV, OGG, atau M4A ya."); return; }
+  var firstNew=tracks.length;
+  files.forEach(function(f){
+    var url=URL.createObjectURL(f);
+    var track={ id:"file-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),
+      type:"file", title:f.name.replace(/\.[^.]+$/,""), artist:"File dari perangkatmu",
+      duration:0, url:url };
+    tracks.push(track);
+    var probe=new Audio(); probe.preload="metadata"; probe.src=url;
+    probe.addEventListener("loadedmetadata",function(){
+      if(isFinite(probe.duration)){ track.duration=probe.duration; renderPlaylist();
+        if(tracks[currentIndex]===track) updateNowPlaying(); }
+    });
+  });
+  renderPlaylist();
+  showStatus(files.length+" file ditambahkan ke daftar putar. Memutar yang pertama…");
+  playTrack(firstNew,{});
+}
+
+/* ============ Seek & waktu ============ */
+var seeking=false;
+function updateTimes(){
+  var pos=instancePosition(active), dur=instanceDuration(active);
+  $("curTime").textContent=fmt(pos);
+  $("durTime").textContent=fmt(dur);
+  if(!seeking){
+    var v=dur>0?Math.round(pos/dur*1000):0;
+    var s=$("seek"); s.value=v; paintRange(s);
+  }
+}
+function paintRange(el){
+  var min=parseFloat(el.min), max=parseFloat(el.max), v=parseFloat(el.value);
+  el.style.setProperty("--fill", ((v-min)/(max-min)*100)+"%");
+}
+$("seek").addEventListener("input",function(){ seeking=true; paintRange(this);
+  var dur=instanceDuration(active);
+  $("curTime").textContent=fmt(dur*this.value/1000);
+});
+$("seek").addEventListener("change",function(){
+  var dur=instanceDuration(active), target=dur*this.value/1000;
+  seeking=false;
+  if(!active){ showStatus("Tekan tombol putar dulu, lalu geser posisinya."); return; }
+  if(active.kind==="file"){
+    try{ active.el.currentTime=target; }catch(e){}
+  } else {
+    var wasPlaying=isPlaying;
+    var old=active;
+    isPlaying=true; ensureCtx(); if(ctx.state==="suspended") ctx.resume();
+    active=startInstance(old.track,target,0);
+    stopInstance(old,0);
+    if(!wasPlaying) pausePlayback();
+  }
+  updateTimes();
+});
+
+/* ============ Kontrol ============ */
+$("playBtn").addEventListener("click",togglePlay);
+$("nextBtn").addEventListener("click",function(){ playTrack(nextIndex(false),{}); });
+$("prevBtn").addEventListener("click",function(){
+  if(active && instancePosition(active)>4){ playTrack(currentIndex,{}); return; }
+  playTrack(currentIndex-1,{});
+});
+$("shuffleBtn").addEventListener("click",function(){
+  shuffle=!shuffle; this.setAttribute("aria-pressed",String(shuffle));
+  showStatus(shuffle?"Mode acak nyala — lagu berikutnya dipilih random.":"Mode acak mati — urutan normal.");
+});
+$("repeatBtn").addEventListener("click",function(){
+  repeatOne=!repeatOne; this.setAttribute("aria-pressed",String(repeatOne));
+  showStatus(repeatOne?"Mode ulangi nyala — lagu ini diputar terus.":"Mode ulangi mati.");
+});
+$("volume").addEventListener("input",function(){
+  mixer.volume=this.value/100; $("volVal").textContent=this.value+"%";
+  paintRange(this); applyMixer();
+});
+document.addEventListener("keydown",function(e){
+  if(e.code==="Space" && !/INPUT|BUTTON|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    e.preventDefault(); togglePlay();
+  }
+});
+
+/* ============ Upload ============ */
+$("uploadBtn").addEventListener("click",function(){ $("fileInput").click(); });
+$("fileInput").addEventListener("change",function(){ addFiles(this.files); this.value=""; });
+var dz=$("dropZone");
+["dragenter","dragover"].forEach(function(ev){
+  dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("over"); });
+});
+["dragleave","drop"].forEach(function(ev){
+  dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("over"); });
+});
+dz.addEventListener("drop",function(e){ addFiles(e.dataTransfer.files); });
+
+/* ============ Mixer UI ============ */
+function fmtDb(v){ return (v>0?"+":"")+String(v).replace(".",",")+" dB"; }
+var faders=[
+  ["eqBass","eqBassVal",function(v){mixer.bass=v;return fmtDb(v);}],
+  ["eqMid","eqMidVal",function(v){mixer.mid=v;return fmtDb(v);}],
+  ["eqTreble","eqTrebleVal",function(v){mixer.treble=v;return fmtDb(v);}],
+  ["reverb","reverbVal",function(v){mixer.reverb=v/100;return v+"%";}],
+  ["tempo","tempoVal",function(v){mixer.tempo=v/100;return v+"%";}],
+  ["pitch","pitchVal",function(v){mixer.pitch=v;return (v>0?"+":"")+v+" nada";}],
+  ["crossfade","crossfadeVal",function(v){mixer.crossfade=v;return String(v.toFixed(1)).replace(".",",")+" dtk";}]
+];
+faders.forEach(function(f){
+  var el=$(f[0]);
+  el.addEventListener("input",function(){
+    $(f[1]).textContent=f[2](parseFloat(this.value));
+    paintRange(this); ensureCtx(); applyMixer(); markPreset(null);
+  });
+});
+var PRESETS={
+  flat:{eqBass:0,eqMid:0,eqTreble:0,reverb:12,tempo:100,pitch:0},
+  bass:{eqBass:10,eqMid:-2,eqTreble:2,reverb:10,tempo:100,pitch:0},
+  vocal:{eqBass:-3,eqMid:6,eqTreble:5,reverb:18,tempo:100,pitch:0},
+  club:{eqBass:8,eqMid:-4,eqTreble:7,reverb:28,tempo:104,pitch:0},
+  lofi:{eqBass:4,eqMid:2,eqTreble:-8,reverb:35,tempo:92,pitch:-1}
+};
+function markPreset(name){
+  document.querySelectorAll(".preset").forEach(function(b){
+    b.setAttribute("aria-pressed",String(b.dataset.preset===name));
+  });
+}
+function applyPreset(name){
+  var p=PRESETS[name]; if(!p) return;
+  Object.keys(p).forEach(function(id){
+    var el=$(id); el.value=p[id];
+    el.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+  markPreset(name);
+  var label=document.querySelector('[data-preset="'+name+'"]').textContent;
+  showStatus("Preset “"+label+"” aktif.");
+}
+$("presets").addEventListener("click",function(e){
+  var b=e.target.closest(".preset"); if(b) applyPreset(b.dataset.preset);
+});
+$("resetMixer").addEventListener("click",function(){
+  applyPreset("flat");
+  var cf=$("crossfade"); cf.value=2; cf.dispatchEvent(new Event("input",{bubbles:true}));
+  markPreset("flat");
+  showStatus("Mixer kembali ke setelan awal.");
+});
+
+/* ============ Visualizer ============ */
+var viz=$("viz"), vctx=viz.getContext("2d");
+function sizeViz(){
+  var r=viz.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  viz.width=Math.max(2,Math.round(r.width*dpr));
+  viz.height=Math.max(2,Math.round(r.height*dpr));
+}
+window.addEventListener("resize",sizeViz);
+var freqData=null, idlePhase=0;
+function drawViz(){
+  requestAnimationFrame(drawViz);
+  var w=viz.width,h=viz.height;
+  if(w<4) return;
+  vctx.clearRect(0,0,w,h);
+  var dark=window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var bars=Math.max(28,Math.floor(w/22));
+  var gap=w/bars, bw=Math.max(3,gap*.58);
+  var grad=vctx.createLinearGradient(0,h,0,0);
+  grad.addColorStop(0,dark?"#c6f02e":"#9bc400");
+  grad.addColorStop(.55,dark?"#9a72ff":"#6c3df4");
+  grad.addColorStop(1,dark?"#ff5c9e":"#e8327a");
+  vctx.fillStyle=grad;
+  var values=[];
+  if(analyser && isPlaying){
+    if(!freqData || freqData.length!==analyser.frequencyBinCount)
+      freqData=new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(freqData);
+    for(var i=0;i<bars;i++){
+      var idx=Math.floor(Math.pow(i/bars,1.6)*freqData.length*.82);
+      values.push(freqData[idx]/255);
+    }
+  } else {
+    idlePhase+=.012;
+    for(var j=0;j<bars;j++)
+      values.push(.10+.07*Math.sin(idlePhase+j*.55)+.04*Math.sin(idlePhase*1.7+j*.23));
+  }
+  for(var k=0;k<bars;k++){
+    var bh=Math.max(4,values[k]*(h-14));
+    var x=k*gap+(gap-bw)/2, y=h-bh;
+    vctx.beginPath();
+    if(vctx.roundRect) vctx.roundRect(x,y,bw,bh,bw/2); else vctx.rect(x,y,bw,bh);
+    vctx.fill();
+  }
+}
+
+/* ============ Init ============ */
+document.querySelectorAll('input[type=range]').forEach(paintRange);
+updateNowPlaying();
+renderPlaylist();
+sizeViz();
+drawViz();
+setInterval(updateTimes,250);
+</script>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+document.body.dataset.theme="mendung";document.body.dataset.anim="bars";document.body.dataset.layout="classic";
+function chips(id,attr,fn){var box=$(id);box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;box.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});fn(b.dataset[attr])})}
+chips("themeChips","theme",function(v){document.body.dataset.theme=v});
+chips("animChips","anim",function(v){document.body.dataset.anim=v;sizeOverlay()});
+chips("layoutChips","layout",function(v){document.body.dataset.layout=v;setTimeout(sizeOverlay,50)});
+// Booster: adds lowshelf gain on top of EQ bass slider
+function applyBoost(){var v=+$("booster").value;$("boosterVal").textContent=v+"%";
+ try{var base=parseFloat(document.getElementById("eqBass").value)||0;window.mixer.bass=base+v/100*14;window.applyMixer();}catch(e){}}
+$("booster").addEventListener("input",applyBoost);
+document.querySelectorAll("[data-boost]").forEach(function(b){b.addEventListener("click",function(){$("booster").value=b.dataset.boost;applyBoost()})});
+document.getElementById("eqBass").addEventListener("input",function(){setTimeout(applyBoost,0)});
+// Overlay visualizer
+var viz=document.getElementById("viz");var ov=document.createElement("canvas");ov.id="vizOverlay";viz.parentNode.insertBefore(ov,viz.nextSibling);
+function sizeOverlay(){var r=ov.getBoundingClientRect();if(r.width>0){ov.width=r.width*2;ov.height=208}}
+window.addEventListener("resize",sizeOverlay);setTimeout(sizeOverlay,100);
+var phase=0,parts=[];for(var i=0;i<70;i++)parts.push({x:Math.random(),y:Math.random(),s:Math.random()*3+1,v:Math.random()*.004+.001});
+function values(n){var out=[];try{if(window.analyser&&window.isPlaying){var d=new Uint8Array(window.analyser.frequencyBinCount);window.analyser.getByteFrequencyData(d);for(var i=0;i<n;i++)out.push(d[Math.floor(Math.pow(i/n,1.5)*d.length*.8)]/255);return out}}catch(e){}
+ phase+=.03;for(var j=0;j<n;j++)out.push(.25+.2*Math.sin(phase+j*.6));return out}
+function draw(){var mode=document.body.dataset.anim;if(["circle","wave","mirror","particles"].indexOf(mode)<0)return;
+ var c=ov.getContext("2d"),w=ov.width,h=ov.height;if(w<10)return;c.clearRect(0,0,w,h);
+ var col=getComputedStyle(document.body).getPropertyValue("--lime").trim()||"#c6f02e";var col2=getComputedStyle(document.body).getPropertyValue("--pink").trim()||"#ff5c9e";
+ var vals=values(48).map(function(v){return Math.max(v,.14)});
+ if(mode==="circle"){var cx=w/2,cy=h/2,R=Math.min(w,h)*.28;vals.forEach(function(v,i){var a=i/vals.length*Math.PI*2;c.strokeStyle=i%2?col:col2;c.lineWidth=5;c.beginPath();c.moveTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);c.lineTo(cx+Math.cos(a)*(R+v*R*.9),cy+Math.sin(a)*(R+v*R*.9));c.stroke()})}
+ else if(mode==="wave"){c.strokeStyle=col;c.lineWidth=6;c.beginPath();vals.forEach(function(v,i){var x=i/(vals.length-1)*w,y=h/2-Math.sin(i*.7+phase)*v*h*.42;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()}
+ else if(mode==="mirror"){vals.forEach(function(v,i){var bw=w/vals.length,bh=Math.max(4,v*h*.48);c.fillStyle=i%2?col:col2;c.fillRect(i*bw+2,h/2-bh,bw-4,bh);c.fillRect(i*bw+2,h/2,bw-4,bh)})}
+ else{parts.forEach(function(p,i){p.y-=p.v*(1+vals[i%vals.length]*3);if(p.y<0){p.y=1;p.x=Math.random()}c.fillStyle=i%2?col:col2;c.beginPath();c.arc(p.x*w,p.y*h,p.s+vals[i%vals.length]*5,0,7);c.fill()})}}
+draw();setInterval(draw,100);
+// Lyrics
+var lines=[]; // {t,text} t=-1 manual sequential by progress
+function setLines(arr){lines=arr;updateLyrics(true)}
+function parseLrc(text){var out=[];text.split(/\r?\n/).forEach(function(line){var m=line.match(/\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)/);if(m&&m[3].trim())out.push({t:(+m[1])*60+(+m[2]),text:m[3].trim()});else if(line.trim()&&line[0]!=="[")out.push({t:-1,text:line.trim()})});return out.sort(function(a,b){return a.t-b.t})}
+$("lyrUploadBtn").onclick=function(){$("lyrFile").click()};
+$("lyrFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){setLines(parseLrc(t));$("lyrManual").value=t})};
+$("lyrApply").onclick=function(){setLines(parseLrc($("lyrManual").value))};
+$("lyrDemo").onclick=function(){var demo="[00:00]Neon senja di langit kota\n[00:04]Mega mendung menari pelan\n[00:08]Shinyoda Wave berputar lagi\n[00:12]Bass-nya nendang, hati pun senang\n[00:16]Gaspol terus sampai pagi\n[00:20]Musik ini untuk kita semua";$("lyrManual").value=demo;setLines(parseLrc(demo))};
+function pos(){try{if(window.active&&window.instancePosition)return window.instancePosition(window.active)}catch(e){}return 0}
+function dur(){try{if(window.active&&window.instanceDuration)return window.instanceDuration(window.active)}catch(e){}return 0}
+var lastIdx=-2;
+function updateLyrics(force){if(!lines.length)return;var idx=0;
+ if(lines[0].t>=0){var p=pos();idx=0;lines.forEach(function(l,i){if(p>=l.t)idx=i})}
+ else{var d=dur()||60;idx=Math.min(lines.length-1,Math.floor(pos()/d*lines.length))}
+ if(idx===lastIdx&&!force)return;lastIdx=idx;
+ $("lyrPrev").textContent=idx>0?lines[idx-1].text:"";
+ $("lyrCur").textContent=lines[idx].text;
+ $("lyrNext").textContent=idx<lines.length-1?lines[idx+1].text:"♪ ♪ ♪";}
+setInterval(updateLyrics,300);
+window.__waveUpgrade={setLines:setLines,parseLrc:parseLrc,applyBoost:applyBoost,draw:draw,values:values};
+})();
+</script>
+
+<script>
+(function(){
+"use strict";var $=function(id){return document.getElementById(id)};
+/* ---------- Playlist save: metadata localStorage + file blobs IndexedDB ---------- */
+var captured={}; // title -> File
+function rememberFiles(list){Array.prototype.forEach.call(list||[],function(f){if(f&&f.name)captured[f.name.replace(/\.[^.]+$/,"")]=f})}
+$("fileInput").addEventListener("change",function(){rememberFiles(this.files)},true);
+var dz=$("dropZone");if(dz)dz.addEventListener("drop",function(e){rememberFiles(e.dataTransfer.files)},true);
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open("shinyoda-wave",1);r.onupgradeneeded=function(){r.result.createObjectStore("files")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function idbPut(key,val){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("files","readwrite");tx.objectStore("files").put(val,key);tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}})})}
+function idbGet(key){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction("files").objectStore("files").get(key);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbClear(){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("files","readwrite");tx.objectStore("files").clear();tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}})})}
+async function savePlaylist(){
+ var items=[],savedFiles=0;
+ for(var i=0;i<tracks.length;i++){var t=tracks[i];
+  if(t.type==="demo")items.push({type:"demo",id:t.id,title:t.title});
+  else{var f=captured[t.title]||t._file;var key="file:"+t.title;
+   if(f){await idbPut(key,f);savedFiles++}
+   items.push({type:"file",title:t.title,artist:t.artist,duration:t.duration||0,key:key,hasBlob:!!f});}}
+ var data={v:1,at:Date.now(),currentIndex:currentIndex,items:items,
+  settings:{theme:document.body.dataset.theme,anim:document.body.dataset.anim,layout:document.body.dataset.layout,
+   booster:$("booster").value,karaoke:$("karaoke").value,lyrics:$("lyrManual").value}};
+ localStorage.setItem("shinyoda-wave-playlist",JSON.stringify(data));
+ $("playlistStatus").textContent="Tersimpan: "+items.length+" lagu ("+savedFiles+" file upload) · "+new Date(data.at).toLocaleTimeString("id-ID");
+ return data;
+}
+async function loadPlaylist(announce){
+ var raw=localStorage.getItem("shinyoda-wave-playlist");
+ if(!raw){$("playlistStatus").textContent="Belum ada playlist tersimpan.";return null}
+ var data=JSON.parse(raw),added=0;
+ for(var i=0;i<data.items.length;i++){var it=data.items[i];
+  if(it.type!=="file")continue;
+  if(tracks.some(function(t){return t.type==="file"&&t.title===it.title}))continue;
+  var blob=it.hasBlob?await idbGet(it.key):null;
+  if(!blob)continue;
+  var url=URL.createObjectURL(blob);
+  tracks.push({id:"saved-"+Date.now()+"-"+i,type:"file",title:it.title,artist:it.artist||"File tersimpan",duration:it.duration||0,url:url,_file:blob});
+  captured[it.title]=blob;added++;}
+ if(data.settings){document.body.dataset.theme=data.settings.theme||"mendung";document.body.dataset.anim=data.settings.anim||"bars";document.body.dataset.layout=data.settings.layout||"classic";
+  if(data.settings.booster!=null){$("booster").value=data.settings.booster;$("booster").dispatchEvent(new Event("input",{bubbles:true}))}
+  if(data.settings.karaoke!=null){$("karaoke").value=data.settings.karaoke;applyKaraoke()}
+  if(data.settings.lyrics){$("lyrManual").value=data.settings.lyrics;$("lyrApply").click()}}
+ renderPlaylist();
+ $("playlistStatus").textContent="Playlist dipulihkan: "+data.items.length+" lagu tersimpan, "+added+" file ditambahkan.";
+ if(announce&&window.showStatus)showStatus("Playlist tersimpan dipulihkan.");
+ return data;
+}
+$("savePlaylist").onclick=function(){savePlaylist().catch(function(e){$("playlistStatus").textContent="Gagal menyimpan: "+e.message})};
+$("loadPlaylist").onclick=function(){loadPlaylist(true).catch(function(e){$("playlistStatus").textContent="Gagal memulihkan: "+e.message})};
+$("clearPlaylist").onclick=async function(){localStorage.removeItem("shinyoda-wave-playlist");await idbClear().catch(function(){});$("playlistStatus").textContent="Simpanan playlist dihapus."};
+/* ---------- Sleep timer ---------- */
+var sleepEnd=0,sleepInt=null,sleepBaseVol=null;
+function fmtLeft(ms){var sec=Math.max(0,Math.ceil(ms/1000));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+function stopSleep(msg){sleepEnd=0;if(sleepInt)clearInterval(sleepInt);sleepInt=null;
+ if(sleepBaseVol!=null){$("volume").value=sleepBaseVol;$("volume").dispatchEvent(new Event("input",{bubbles:true}));sleepBaseVol=null}
+ $("sleepStatus").textContent=msg||"Sleep timer mati.";
+ document.querySelectorAll("[data-sleep]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.sleep==="0"?"true":"false")});}
+function setSleep(sec){
+ document.querySelectorAll("[data-sleep]").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.sleep===sec?"true":"false")});
+ if(!sec){stopSleep();return}
+ sleepEnd=Date.now()+sec*1000;sleepBaseVol=+$("volume").value;
+ if(sleepInt)clearInterval(sleepInt);
+ sleepInt=setInterval(function(){var left=sleepEnd-Date.now();
+  if(left<=10000&&left>0){var v=Math.max(0,Math.round(sleepBaseVol*left/10000));$("volume").value=v;$("volume").dispatchEvent(new Event("input",{bubbles:true}))}
+  if(left<=0){clearInterval(sleepInt);sleepInt=null;sleepEnd=0;
+   if(window.isPlaying&&window.pausePlayback)pausePlayback();
+   if(sleepBaseVol!=null){$("volume").value=sleepBaseVol;$("volume").dispatchEvent(new Event("input",{bubbles:true}));sleepBaseVol=null}
+   $("sleepStatus").textContent="🌙 Sleep timer selesai — musik berhenti. Selamat istirahat, Bos.";
+   document.querySelectorAll("[data-sleep]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.sleep==="0"?"true":"false")});
+   return}
+  $("sleepStatus").textContent="🌙 Berhenti dalam "+fmtLeft(left);
+ },200);
+ $("sleepStatus").textContent="🌙 Berhenti dalam "+fmtLeft(sec*1000);
+}
+$("sleepChips").addEventListener("click",function(e){var b=e.target.closest("[data-sleep]");if(b)setSleep(+b.dataset.sleep)});
+/* ---------- Karaoke vocal reduce: center cancellation + bass keep ---------- */
+var kara=null;
+function installKaraoke(){
+ if(kara||!window.ctx||!window.eqTreble||!window.dryGain||!window.convolver)return false;
+ var c=window.ctx;
+ var input=c.createGain(),split=c.createChannelSplitter(2),merge=c.createChannelMerger(2);
+ var lToL=c.createGain(),rToL=c.createGain(),rToR=c.createGain(),lToR=c.createGain();
+ var bassFilter=c.createBiquadFilter();bassFilter.type="lowpass";bassFilter.frequency.value=180;
+ var bassGain=c.createGain();bassGain.gain.value=0;
+ input.connect(split);split.connect(lToL,0);split.connect(rToL,1);split.connect(rToR,1);split.connect(lToR,0);
+ lToL.connect(merge,0,0);rToL.connect(merge,0,0);rToR.connect(merge,0,1);lToR.connect(merge,0,1);
+ input.connect(bassFilter);bassFilter.connect(bassGain);bassGain.connect(merge,0,0);bassGain.connect(merge,0,1);
+ try{window.eqTreble.disconnect()}catch(e){}
+ window.eqTreble.connect(input);merge.connect(window.dryGain);merge.connect(window.convolver);
+ kara={input:input,lToL:lToL,rToL:rToL,rToR:rToR,lToR:lToR,bassGain:bassGain};
+ applyKaraoke();return true;
+}
+function applyKaraoke(){
+ var v=+$("karaoke").value,amt=v/100;$("karaokeVal").textContent=v+"%";
+ document.querySelectorAll("[data-karaoke]").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.karaoke===v?"true":"false")});
+ installKaraoke();
+ if(kara){var t=window.ctx.currentTime;
+  kara.lToL.gain.setTargetAtTime(1,t,.03);kara.rToR.gain.setTargetAtTime(1,t,.03);
+  kara.rToL.gain.value=-amt;kara.lToR.gain.value=-amt;kara.rToL.gain.setTargetAtTime(-amt,t,.03);kara.lToR.gain.setTargetAtTime(-amt,t,.03);
+  kara.bassGain.gain.value=amt*.55;kara.bassGain.gain.setTargetAtTime(amt*.55,t,.03);}
+ $("karaokeStatus").textContent=v?("Karaoke aktif "+v+"% — vokal tengah dikurangi, bass dijaga."):"Karaoke mati.";
+ return v;
+}
+$("karaoke").addEventListener("input",applyKaraoke);
+document.querySelectorAll("[data-karaoke]").forEach(function(b){b.onclick=function(){$("karaoke").value=b.dataset.karaoke;applyKaraoke()}});
+var installTimer=setInterval(function(){if(installKaraoke())clearInterval(installTimer)},500);
+loadPlaylist(false).catch(function(){});
+window.__wavePro={savePlaylist:savePlaylist,loadPlaylist:loadPlaylist,setSleep:setSleep,applyKaraoke:applyKaraoke,installKaraoke:installKaraoke,getKara:function(){return kara},rememberFiles:rememberFiles};
+})();
+</script>
+</body>
+</html>
