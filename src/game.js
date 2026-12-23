@@ -6,6 +6,30 @@
 const c=document.getElementById('game'),x=c.getContext('2d'),L=window.GameLogic;
 let s=L.createGame(Date.now()%100000),player={x:180,y:270,r:26,vx:0,vy:0,squash:1,tilt:0},items=[],orbs=[],keys={},last=0,spawn=0,trauma=0,hitStop=0,muted=false,audio=null,particles=[],bossShot=0,bossTimer=0,bossFlash=0,invuln=0,ended=false;
 let birds=[],birdTimer=1.5,confetti=[],windLines=[],hurtT=0,happyT=0,lastWeather='',weatherToast=0,celebrateT=0,trailT=0,scrollX=0;
+let paused=false,frozenT=0,hudT=0,stats=null,gameRng=Math.random,drag=null,padPrev={},toastT=0;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(a,b,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(a+r,b);this.arcTo(a+w,b,a+w,b+h,r);this.arcTo(a+w,b+h,a,b+h,r);this.arcTo(a,b+h,a,b,r);this.arcTo(a,b,a+w,b,r);this.closePath();return this}}
+const skyGrads={},sunGrads={};let orbGrad=null;
+function skyGrad(w){if(!skyGrads[w.id]){const g=x.createLinearGradient(0,0,0,540);g.addColorStop(0,w.sky[0]);g.addColorStop(.62,w.sky[1]);g.addColorStop(1,w.sky[2]);skyGrads[w.id]=g}return skyGrads[w.id]}
+function showToast(txt,secs=2.4){const el=$('toast');el.textContent=txt;el.hidden=false;toastT=secs}
+function updateHUD(){ $('score').textContent='⭐ '+s.score;
+ $('lives').textContent='♥'.repeat(Math.max(0,s.lives))||'—';
+ const tl=Math.ceil(s.timeLeft);$('time').textContent=tl;$('time').className=tl<=10&&s.state==='playing'?'danger':'';
+ const f=$('timeFill');f.style.width=Math.max(0,s.timeLeft/L.GAME_SECONDS*100)+'%';f.className=tl<=10&&s.state==='playing'?'danger':'';
+ const cb=$('combo');cb.hidden=!(s.combo>1);if(s.combo>1)cb.textContent='🔥 Combo x'+s.combo;
+ $('bossInfo').textContent=s.bossDefeated?'👹 Bos tumbang!':L.bossActive(s)?'👹 Bos HP '+s.bossHp+'/'+L.BOSS_HP:s.elapsed>=L.BOSS_START?'👹 Bos!':'👹 Bos '+Math.max(0,Math.ceil(L.BOSS_START-s.elapsed))+'d lagi';
+ $('best').textContent='Best '+Math.max(store.get('skyBest',0),s.score)}
+function setPanel(show){$('panel').style.display=show?'':'none'}
+function togglePause(force){if(s.state!=='playing')return;paused=force!==undefined?force:!paused;
+ $('pausePanel').hidden=!paused;$('pauseBtn').hidden=paused;$('hud').style.visibility=paused?'hidden':'';
+ if(paused){keys={};drag=null;if('speechSynthesis' in window)speechSynthesis.cancel();beep(440,.07)}
+ else beep(660,.07)}
+function toMenu(){paused=false;$('pausePanel').hidden=true;$('pauseBtn').hidden=true;
+ s=L.createGame(Date.now()%100000);items=[];orbs=[];particles=[];confetti=[];ended=false;keys={};
+ $('title').textContent='SKY COURIER';$('subtitle').textContent='Mega Mendung Run · 60 detik';
+ $('howto').hidden=false;$('result').hidden=true;$('board').hidden=true;$('resetBoard').hidden=true;
+ $('start').textContent='▶ MULAI TERBANG';setPanel(true);updateHUD()}
 const $=id=>document.getElementById(id);
 const WEATHERS=[
  {id:'cerah',label:'☀️ Cerah!',sky:['#4db2ec','#bdeaff','#fff3cf'],cloud:'#ffffff',dark:0},
@@ -18,27 +42,49 @@ function beep(f,d=.08,type='sine'){if(muted)return;audio??=new (window.AudioCont
 // Courier voice: young man, cheerful (anak muda lelaki)
 function speak(text){if(muted||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';u.pitch=1.05;u.rate=1.08;
  const v=speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function start(){s=L.createGame(Date.now()%100000);s.state='playing';items=[];orbs=[];particles=[];confetti=[];bossShot=0;bossTimer=1.2;bossFlash=0;invuln=0;trauma=0;hitStop=0;keys={};ended=false;hurtT=0;happyT=0;celebrateT=0;lastWeather='';player={x:180,y:270,r:26,vx:0,vy:0,squash:1,tilt:0};spawn=0;$('score').textContent='Score 0';$('lives').textContent='♥♥♥';$('time').textContent=L.GAME_SECONDS;$('combo').textContent='';$('title').textContent='Fly!';$('msg').textContent='⭐ Stars · ⛈ dodge storms · boss at 0:20!';$('start').textContent='Restart';beep(660,.12);speak('Gas! Antar paketnya!')}
-function end(){if(ended)return;ended=true;celebrateT=0;$('score').textContent='Score '+s.score;$('lives').textContent='♥'.repeat(Math.max(0,s.lives))||'—';$('time').textContent=Math.ceil(s.timeLeft);$('combo').textContent='';const best=Math.max(+localStorage.skyBest||0,s.score);localStorage.skyBest=best;$('best').textContent='Best '+best;$('title').textContent='Game over — Grade '+L.grade(s.score);$('msg').textContent=`Final score ${s.score} · Stars ${s.stars} · Best combo x${s.bestCombo}${s.bossDefeated?' · Paksi Naga Liman defeated!':''}. Press Play again for the next player.`;$('start').textContent='Play again';beep(880,.2);
+function start(){paused=false;$('pausePanel').hidden=true;
+ s=L.createGame(Date.now()%100000);s.state='playing';gameRng=L.rng(s.seed);
+ stats={starPts:0,bossBonus:0,hits:0};
+ items=[];orbs=[];particles=[];confetti=[];windLines=[];bossShot=0;bossTimer=1.2;bossFlash=0;invuln=0;trauma=0;hitStop=0;keys={};drag=null;ended=false;hurtT=0;happyT=0;celebrateT=0;lastWeather='';player={x:180,y:270,r:26,vx:0,vy:0,squash:1,tilt:0};spawn=0;
+ setPanel(false);$('pauseBtn').hidden=false;$('toast').hidden=true;updateHUD();beep(660,.12);speak('Gas! Antar paketnya!')}
+function end(){if(ended)return;ended=true;celebrateT=0;paused=false;$('toast').hidden=true;toastT=0;$('pausePanel').hidden=true;$('pauseBtn').hidden=true;
+ const best=Math.max(store.get('skyBest',0),s.score);store.set('skyBest',best);
+ const board=store.get('skyBoard',[]);board.push({score:s.score,grade:L.grade(s.score),date:new Date().toISOString().slice(0,10)});
+ board.sort((a,b)=>b.score-a.score);const top=board.slice(0,5);store.set('skyBoard',top);
+ const st=stats||{starPts:0,bossBonus:0,hits:0};
+ const base=s.stars*10,comboBonus=Math.max(0,st.starPts-base);
+ const acc=s.stars+st.hits?Math.round(s.stars/(s.stars+st.hits)*100):100;
+ $('title').textContent='GAME OVER · GRADE '+L.grade(s.score);
+ $('subtitle').textContent='Skor akhir '+s.score+(s.bossDefeated?' · 👹 Paksi Naga Liman tumbang!':'');
+ $('howto').hidden=true;
+ const r=$('result');r.hidden=false;
+ r.innerHTML='⭐ Bintang '+s.stars+' = <b>'+base+'</b> · 🔥 Bonus combo <b>+'+comboBonus+'</b> (terbaik x'+s.bestCombo+')'+
+  (st.bossBonus?' · 👹 Bonus bos <b>+'+st.bossBonus+'</b>':'')+
+  '<br>♥ Sisa nyawa '+Math.max(0,s.lives)+' · 🎯 Akurasi '+acc+'% · Best <b>'+best+'</b>';
+ const b=$('board');b.hidden=false;
+ b.innerHTML='<b>🏆 Papan Skor</b><br>'+top.map((e,i)=>(i+1)+'. '+e.score+' · Grade '+e.grade+' · '+e.date).join('<br>');
+ $('resetBoard').hidden=false;$('start').textContent='▶ MAIN LAGI — PEMAIN BERIKUTNYA';setPanel(true);updateHUD();beep(880,.2);
  for(let i=0;i<90;i++)confetti.push({x:Math.random()*960,y:-20-Math.random()*220,vx:(Math.random()-.5)*70,vy:90+Math.random()*130,rot:Math.random()*6,vr:(Math.random()-.5)*9,color:['#ffd23f','#e63946','#2a9d8f','#4361ee','#f72585'][i%5]});
  const g=L.grade(s.score);speak(g==='S'?'Luar biasa! Kurir legenda!':g==='A'?'Mantap! Paket terkirim!':g==='B'?'Bagus! Terus semangat!':'Tetap semangat, coba lagi ya!')}
-function addItem(){const r=Math.random();items.push({x:1010,y:60+Math.random()*420,r:r<.62?20:34,kind:r<.62?'star':'storm',spin:Math.random()*6,bob:Math.random()*6})}
-function burst(px,py,color){for(let i=0;i<16;i++)particles.push({x:px,y:py,vx:(Math.random()-.3)*260,vy:(Math.random()-.5)*260,life:.55,color})}
+function addItem(){const r=gameRng();items.push({x:1010,y:60+gameRng()*420,r:r<.62?20:34,kind:r<.62?'star':'storm',spin:Math.random()*6,bob:Math.random()*6})}
+function burst(px,py,color){for(let i=0;i<14&&particles.length<140;i++)particles.push({x:px,y:py,vx:(Math.random()-.3)*260,vy:(Math.random()-.5)*260,life:.55,color})}
 function update(dt,t){ // ambient life runs in every state
  scrollX+=dt*(s.state==='playing'?L.speedAt(s.elapsed)*.55:36);
  birdTimer-=dt;if(birdTimer<=0){birdTimer=2.5+Math.random()*3.5;const by=50+Math.random()*150,n=2+Math.floor(Math.random()*3);
   for(let i=0;i<n;i++)birds.push({x:990+i*34,y:by+Math.abs(i-(n-1)/2)*14,v:120+Math.random()*50,ph:Math.random()*6})}
- birds.forEach(b=>{b.x-=b.v*dt;b.y+=Math.sin(t/300+b.ph)*14*dt});birds=birds.filter(b=>b.x>-50);
+ if(birds.length>14)birds.length=14;birds.forEach(b=>{b.x-=b.v*dt;b.y+=Math.sin(t/300+b.ph)*14*dt});birds=birds.filter(b=>b.x>-50);
  confetti.forEach(p=>{p.x+=p.vx*dt+Math.sin(t/240+p.rot)*26*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt});confetti=confetti.filter(p=>p.y<580);
  windLines.forEach(w=>{w.x-=w.v*dt});windLines=windLines.filter(w=>w.x>-90);
  particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);
  hurtT=Math.max(0,hurtT-dt);happyT=Math.max(0,happyT-dt);weatherToast=Math.max(0,weatherToast-dt);
+ if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').hidden=true}
  if(s.state==='over'){celebrateT+=dt;player.y=372+Math.abs(Math.sin(celebrateT*5))*-30;player.x+=(480-player.x)*dt*2;player.tilt=Math.sin(celebrateT*5)*.14;return}
  if(s.state!=='playing'){player.x=300;player.y=270+Math.sin(t/420)*16;player.tilt=Math.sin(t/420+1)*.08;return}
  if(hitStop>0){hitStop-=dt;return}
  s=L.tick(s,dt);if(s.state==='over'){end();return}
  const w=weather();if(w.id!==lastWeather){if(lastWeather)weatherToast=2.2;lastWeather=w.id}
- const ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ay=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
+ let ax=((keys.ArrowRight||keys.d)?1:0)-((keys.ArrowLeft||keys.a)?1:0),ay=((keys.ArrowDown||keys.s)?1:0)-((keys.ArrowUp||keys.w)?1:0);
+ const pad=pollPad();ax+=pad.x;ay+=pad.y;ax=Math.max(-1,Math.min(1,ax));ay=Math.max(-1,Math.min(1,ay));
  const px=player.x,py=player.y;
  // rain wind gusts push the courier around (gentle, fair)
  const gust=w.id==='hujan'?Math.sin(t/620)*95:(w.id==='pelangi'?Math.sin(t/900)*40:0);
@@ -48,23 +94,23 @@ function update(dt,t){ // ambient life runs in every state
  player.tilt+=((Math.max(-.42,Math.min(.42,player.vy*.00075))+Math.sin(t/380)*.035)-player.tilt)*Math.min(1,dt*7);
  player.squash+=(1-player.squash)*dt*10;
  // wind streaks + sparkle trail
- if(Math.random()<.55)windLines.push({x:980,y:Math.random()*500,v:520+Math.random()*420,len:36+Math.random()*60});
- trailT-=dt;if(trailT<=0){trailT=.05;particles.push({x:player.x-44,y:player.y+8,vx:-150-Math.random()*70,vy:(Math.random()-.5)*36,life:.5,color:'#ffffff'})}
+ if(windLines.length<36&&Math.random()<.55)windLines.push({x:980,y:Math.random()*500,v:520+Math.random()*420,len:36+Math.random()*60});
+ trailT-=dt;if(trailT<=0){trailT=.05;if(particles.length<140)particles.push({x:player.x-44,y:player.y+8,vx:-150-Math.random()*70,vy:(Math.random()-.5)*36,life:.5,color:'#ffffff'})}
  spawn-=dt;if(spawn<=0){addItem();spawn=Math.max(.38,.85-s.elapsed*.008)}
  const sp=L.speedAt(s.elapsed);items.forEach(i=>{i.x-=sp*dt;i.spin+=dt*3;i.y+=Math.sin(t/340+i.bob)*16*dt});items=items.filter(i=>i.x>-60);
  for(const i of [...items])if(L.collides(player,i)){items.splice(items.indexOf(i),1);
-   if(i.kind==='star'){const wasBoss=L.bossActive(s);s=L.collect(s);happyT=.45;if(wasBoss){bossFlash=1;burst(790,210,'#ffd23f');if(s.bossDefeated){$('title').textContent='PAKSI NAGA LIMAN DEFEATED +'+L.BOSS_BONUS;trauma=1;for(let k=0;k<5;k++)burst(720+Math.random()*160,140+Math.random()*240,'#f59e0b');beep(1046,.4);speak('Bos tumbang! Mantap!')}}player.squash=1.28;burst(i.x,i.y,'#ffd23f');beep(620+s.combo*35,.07)}else{s=L.hit(s);trauma=1;hitStop=.07;hurtT=.7;player.squash=.72;burst(i.x,i.y,'#334155');beep(130,.18,'sawtooth');if(s.state==='over')end()}}
+   if(i.kind==='star'){const wasBoss=L.bossActive(s),before=s.score,wasDef=s.bossDefeated;s=L.collect(s);const gained=s.score-before;if(s.bossDefeated&&!wasDef){stats.bossBonus+=L.BOSS_BONUS;stats.starPts+=gained-L.BOSS_BONUS}else stats.starPts+=gained;happyT=.45;if(wasBoss){bossFlash=1;burst(790,210,'#ffd23f');if(s.bossDefeated){showToast('👹 PAKSI NAGA LIMAN TUMBANG +'+L.BOSS_BONUS+'!',3);trauma=1;for(let k=0;k<5;k++)burst(720+Math.random()*160,140+Math.random()*240,'#f59e0b');beep(1046,.4);speak('Bos tumbang! Mantap!')}}player.squash=1.28;burst(i.x,i.y,'#ffd23f');beep(620+s.combo*35,.07)}else if(invuln<=0){s=L.hit(s);stats.hits++;invuln=1;trauma=1;hitStop=.07;hurtT=.7;player.squash=.72;burst(i.x,i.y,'#334155');beep(130,.18,'sawtooth');if(s.state==='over')end()}}
  // Paksi Naga Liman boss phase (final 20s): shoots flame orbs, stars wound it
- if(L.bossActive(s)){if(!s.bossAnnounced){s.bossAnnounced=true;$('title').textContent='⚠ PAKSI NAGA LIMAN';$('msg').textContent='Collect stars to wound the boss. Dodge its flame orbs!';trauma=1;beep(98,.5,'sawtooth');speak('Awas! Paksi Naga Liman!')}
+ if(L.bossActive(s)){if(!s.bossAnnounced){s.bossAnnounced=true;showToast('⚠ PAKSI NAGA LIMAN! Kumpulkan ⭐ buat melukainya!',3);trauma=1;beep(98,.5,'sawtooth');speak('Awas! Paksi Naga Liman!')}
   bossTimer-=dt;if(bossTimer<=0){const a=L.bossAttack(s.seed,bossShot++),bx=788,by=262+Math.sin(s.elapsed*1.7)*52;
    for(let k=0;k<a.spread;k++){const ang=Math.PI+a.angle+(k-(a.spread-1)/2)*0.22;orbs.push({x:bx-120,y:by-40,r:15,vx:Math.cos(ang)*a.speed,vy:Math.sin(ang)*a.speed})}
    bossTimer=Math.max(.55,1.05-(s.elapsed-L.BOSS_START)*.025);beep(220,.15,'square')}}
  bossFlash=Math.max(0,bossFlash-dt*4);invuln=Math.max(0,invuln-dt);
  orbs.forEach(o=>{o.x+=o.vx*dt;o.y+=o.vy*dt});orbs=orbs.filter(o=>o.x>-50&&o.y>-50&&o.y<590);
- for(const o of [...orbs])if(invuln<=0&&L.collides(player,o)){orbs.splice(orbs.indexOf(o),1);s=L.hit(s);invuln=1;trauma=1;hitStop=.07;hurtT=.7;burst(o.x,o.y,'#f59e0b');beep(130,.18,'sawtooth');if(s.state==='over')end()}
- if(L.bossActive(s)&&invuln<=0&&L.collides(player,{x:788,y:262+Math.sin(s.elapsed*1.7)*52,r:95})){s=L.hit(s);invuln=1.2;trauma=1;hitStop=.07;hurtT=.7;beep(110,.2,'sawtooth');if(s.state==='over')end()}
+ for(const o of [...orbs])if(invuln<=0&&L.collides(player,o)){orbs.splice(orbs.indexOf(o),1);s=L.hit(s);stats.hits++;invuln=1;trauma=1;hitStop=.07;hurtT=.7;burst(o.x,o.y,'#f59e0b');beep(130,.18,'sawtooth');if(s.state==='over')end()}
+ if(L.bossActive(s)&&invuln<=0&&L.collides(player,{x:788,y:262+Math.sin(s.elapsed*1.7)*52,r:95})){s=L.hit(s);stats.hits++;invuln=1.2;trauma=1;hitStop=.07;hurtT=.7;beep(110,.2,'sawtooth');if(s.state==='over')end()}
  trauma=Math.max(0,trauma-dt*1.6);
- $('score').textContent='Score '+s.score;$('lives').textContent='♥'.repeat(Math.max(0,s.lives))||'—';$('time').textContent=Math.ceil(s.timeLeft);$('combo').textContent=s.combo>1?'Combo x'+s.combo:''}
+ hudT-=dt;if(hudT<=0){hudT=.2;updateHUD()}}
 // ---- drawing helpers ----
 function cloud(cx,cy,scale,color){x.fillStyle=color;x.beginPath();for(let i=0;i<5;i++){x.arc(cx+i*34*scale,cy-Math.sin(i)*12*scale,(28-Math.abs(i-2)*4)*scale,Math.PI,0)}x.fill();x.fillRect(cx-28*scale,cy-4,190*scale,18*scale)}
 function spiral(cx,cy,r,rot,color,lw){x.save();x.translate(cx,cy);x.rotate(rot);x.strokeStyle=color;x.lineWidth=lw;x.lineCap='round';x.beginPath();
@@ -151,15 +197,14 @@ function drawCourier(t){const celebrating=s.state==='over',blink=(t%3400)<130;
   if(L.bossActive(s)){x.beginPath();x.moveTo(-7,-51);x.lineTo(1,-48.4);x.moveTo(14,-51);x.lineTo(6,-48.4);x.stroke()} // determined brows
   x.beginPath();x.arc(4,-38,4.6,.2*Math.PI,.8*Math.PI);x.stroke()}
  x.restore();x.restore()}
-function draw(t){x.save();const sh=L.shakeAt(trauma,0)*18;x.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
- const w=weather(),g=x.createLinearGradient(0,0,0,540);
- g.addColorStop(0,w.sky[0]);g.addColorStop(.62,w.sky[1]);g.addColorStop(1,w.sky[2]);x.fillStyle=g;x.fillRect(-30,-30,1020,600);
+function draw(t){x.save();const sh=L.shakeAt(trauma,0)*11;x.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
+ const w=weather();x.fillStyle=skyGrad(w);x.fillRect(-30,-30,1020,600);
  // sun / setting sun with slow rays
  const sunY=w.id==='senja'?330:92,sunX=842;
  if(w.id!=='hujan'){x.save();x.translate(sunX,sunY);x.rotate(t/9000);x.fillStyle='#ffd23f55';
   for(let i=0;i<8;i++){x.rotate(Math.PI/4);x.beginPath();x.moveTo(0,-16);x.lineTo(9,-64);x.lineTo(-9,-64);x.closePath();x.fill()}x.restore();
-  const sg=x.createRadialGradient(sunX,sunY,4,sunX,sunY,44);sg.addColorStop(0,'#fff7cc');sg.addColorStop(1,w.id==='senja'?'#ff8c42':'#ffd23f');
-  x.fillStyle=sg;x.beginPath();x.arc(sunX,sunY,w.id==='senja'?40:32,0,7);x.fill()}
+  const sk=w.id==='senja'?'senja':'day';if(!sunGrads[sk]){const sg=x.createRadialGradient(sunX,sunY,4,sunX,sunY,44);sg.addColorStop(0,'#fff7cc');sg.addColorStop(1,sk==='senja'?'#ff8c42':'#ffd23f');sunGrads[sk]=sg}
+  x.fillStyle=sunGrads[sk];x.beginPath();x.arc(sunX,sunY,w.id==='senja'?40:32,0,7);x.fill()}
  if(w.id==='pelangi'){x.lineWidth=13;['#ef476f','#ffd166','#06d6a0','#118ab2'].forEach((col,i)=>{
    x.strokeStyle=col+'bb';x.beginPath();x.arc(480,520,430-i*14,Math.PI*1.12,Math.PI*1.88);x.stroke()})}
  // parallax clouds (far small, near big) + decorative mega mendung spirals
@@ -184,37 +229,64 @@ function draw(t){x.save();const sh=L.shakeAt(trauma,0)*18;x.translate((Math.rand
    x.strokeStyle='#facc15';x.lineWidth=3;x.beginPath();const lx=i.x+Math.sin(t/70+i.bob)*8;
    x.moveTo(lx,i.y+16);x.lineTo(lx-7,i.y+32);x.lineTo(lx+2,i.y+32);x.lineTo(lx-6,i.y+48);x.stroke()}} // storm cloud w/ lightning
  if(L.bossActive(s)||(s.bossDefeated&&s.elapsed>=L.BOSS_START&&s.state==='playing'))drawBoss(t);
- orbs.forEach(o=>{const og=x.createRadialGradient(o.x,o.y,2,o.x,o.y,20);og.addColorStop(0,'#fff7cc');og.addColorStop(.45,'#f59e0b');og.addColorStop(1,'#dc262600');x.fillStyle=og;x.beginPath();x.arc(o.x,o.y,20,0,7);x.fill()});
+ if(!orbGrad){orbGrad=x.createRadialGradient(0,0,2,0,0,20);orbGrad.addColorStop(0,'#fff7cc');orbGrad.addColorStop(.45,'#f59e0b');orbGrad.addColorStop(1,'#dc262600')}
+ orbs.forEach(o=>{x.save();x.translate(o.x,o.y);x.fillStyle=orbGrad;x.beginPath();x.arc(0,0,20,0,7);x.fill();x.restore()});
+ if(L.bossActive(s)){x.strokeStyle='#dc262655';x.lineWidth=2.5;x.setLineDash([8,8]);x.beginPath();x.arc(788,262+Math.sin(s.elapsed*1.7)*52,95,0,7);x.stroke();x.setLineDash([])}
  particles.forEach(p=>{x.globalAlpha=Math.max(0,p.life*1.8);x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,5,0,7);x.fill()});x.globalAlpha=1;
- if(invuln>0&&Math.floor(t/90)%2)x.globalAlpha=.45; // blink while invulnerable
+ if(invuln>0&&Math.floor(t/90)%2)x.globalAlpha=.65; // blink while invulnerable
  drawCourier(t);x.globalAlpha=1;
  if(w.id==='hujan'&&s.state==='playing'){x.strokeStyle='#dbeafeaa';x.lineWidth=2;x.lineCap='round';x.beginPath();
-  for(let i=0;i<70;i++){const rx=(i*137+t*.55)%1010-25,ry=(i*89+t*1.15)%580-20;x.moveTo(rx,ry);x.lineTo(rx-7,ry+20)}x.stroke()}
+  for(let i=0;i<46;i++){const rx=(i*137+t*.55)%1010-25,ry=(i*89+t*1.15)%580-20;x.moveTo(rx,ry);x.lineTo(rx-7,ry+20)}x.stroke()}
  if(weatherToast>0&&s.state==='playing'){x.fillStyle='#071426bb';const label=w.label;x.font='800 21px system-ui';
   const tw=x.measureText(label).width+38;x.beginPath();x.roundRect(480-tw/2,16,tw,40,20);x.fill();
   x.fillStyle='#fff';x.textAlign='center';x.fillText(label,480,43)}
  confetti.forEach(p=>{x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.color;x.fillRect(-6,-3.4,12,6.8);x.restore()});
- if(s.state==='ready'){x.fillStyle='#07142666';x.fillRect(0,0,960,540);x.textAlign='center';
-  x.fillStyle='#fff';x.font='900 64px system-ui';x.shadowColor='#071426';x.shadowBlur=14;x.fillText('SKY COURIER',480,158);
-  x.font='800 26px system-ui';x.fillStyle='#ffd23f';x.fillText('Mega Mendung Run',480,196);x.shadowBlur=0;
-  x.fillStyle='#071426aa';x.beginPath();x.roundRect(480-318,392,636,92,26);x.fill();
-  x.fillStyle='#fff';x.font='700 23px system-ui';
-  x.fillText('⭐ Collect stars    ⛈ Dodge storms    👹 Boss at 0:20',480,430);
-  x.font='700 20px system-ui';x.fillStyle='#bdeaff';x.fillText('Move: touch / mouse / ← → ↑ ↓  ·  60 seconds',480,462)}
- if(s.state==='over'){x.fillStyle='#07142655';x.fillRect(0,0,960,540);x.textAlign='center';
-  x.fillStyle='#fff';x.font='900 58px system-ui';x.shadowColor='#071426';x.shadowBlur=14;x.fillText('GAME OVER',480,120);x.shadowBlur=0;
-  x.fillStyle='#071426cc';x.beginPath();x.roundRect(480-260,150,520,128,28);x.fill();
-  x.font='900 40px system-ui';x.fillStyle='#ffd23f';x.fillText('Score '+s.score+' · Grade '+L.grade(s.score),480,206);
-  x.font='700 22px system-ui';x.fillStyle='#fff';
-  x.fillText('⭐ '+s.stars+'   Combo x'+s.bestCombo+(s.bossDefeated?'   👹 Boss defeated!':''),480,244);
-  x.font='800 23px system-ui';x.fillStyle='#bdeaff';x.fillText('▶ Play again — next player!',480,446)}
+ if(s.state==='ready'||s.state==='over'){x.fillStyle='#07142640';x.fillRect(0,0,960,540)}
  x.restore()}
-function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;update(dt,ts);draw(ts);requestAnimationFrame(loop)}
-addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();start()}});addEventListener('keyup',e=>keys[e.key]=false);
-function pointer(e){const r=c.getBoundingClientRect();player.x=(e.clientX-r.left)*960/r.width;player.y=(e.clientY-r.top)*540/r.height}
-c.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)pointer(e)});c.addEventListener('pointerdown',pointer);
-$('start').onclick=start;$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';if(muted&&'speechSynthesis' in window)speechSynthesis.cancel()};
-$('best').textContent='Best '+(localStorage.skyBest||0);requestAnimationFrame(loop);
+function pollPad(){let px=0,py=0;try{const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
+ if(gp){const dz=v=>Math.abs(v)>.22?v:0;px=dz(gp.axes[0]||0);py=dz(gp.axes[1]||0);
+  const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
+  if(b(14))px-=1;if(b(15))px+=1;if(b(12))py-=1;if(b(13))py+=1;
+  const edge=i=>{const v=b(i),was=padPrev[i];padPrev[i]=v;return v&&!was};
+  if(edge(9))togglePause();
+  if(edge(0)){if(paused)togglePause(false);else if(s.state!=='playing')start()}}}catch(e){}
+ return{x:px,y:py}}
+function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;
+ if(paused){draw(frozenT)}else{frozenT=ts;pollPad();update(dt,ts);draw(ts)}
+ requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+ if(k==='Escape'||k==='p'){if(s.state==='playing')togglePause();return}
+ if(e.key===' '||e.key==='Enter'){if(paused)togglePause(false);else if(s.state!=='playing')start();return}
+ keys[k]=true});
+addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
+addEventListener('blur',()=>{keys={};if(s.state==='playing'&&!paused)togglePause(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};if(s.state==='playing'&&!paused)togglePause(true)}});
+addEventListener('gamepadconnected',()=>showToast('🎮 Controller terhubung!'));
+function canvasPos(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*540/r.height}}
+c.addEventListener('pointerdown',e=>{if(s.state!=='playing'||paused)return;const p=canvasPos(e);
+ drag={id:e.pointerId,sx:p.x,sy:p.y,px:player.x,py:player.y,touch:e.pointerType!=='mouse'};
+ try{c.setPointerCapture(e.pointerId)}catch(err){}});
+c.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||s.state!=='playing'||paused)return;const p=canvasPos(e);
+ player.x=Math.max(50,Math.min(760,drag.px+(p.x-drag.sx)*1.15));
+ player.y=Math.max(45,Math.min(495,drag.py+(p.y-drag.sy)*1.15-(drag.touch?46:0)))});
+const endDrag=e=>{if(drag&&e.pointerId===drag.id)drag=null};
+c.addEventListener('pointerup',endDrag);c.addEventListener('pointercancel',endDrag);
+function setMute(m){muted=m;$('mute').textContent=muted?'🔇 Senyap':'🔊 Suara';$('pauseMuteBtn').textContent=muted?'🔇 SUARA MATI':'🔊 SUARA';
+ if(muted&&'speechSynthesis' in window)speechSynthesis.cancel()}
+$('start').onclick=start;
+$('mute').onclick=()=>setMute(!muted);
+$('pauseMuteBtn').onclick=()=>setMute(!muted);
+$('pauseBtn').onclick=()=>togglePause(true);
+$('resumeBtn').onclick=()=>togglePause(false);
+$('restartBtn').onclick=()=>start();
+$('menuBtn').onclick=toMenu;
+let resetArm=false,resetTimer=0;
+$('resetBoard').onclick=()=>{if(!resetArm){resetArm=true;$('resetBoard').textContent='⚠ Tap lagi buat hapus';
+  clearTimeout(resetTimer);resetTimer=setTimeout(()=>{resetArm=false;$('resetBoard').textContent='🗑 Reset Skor'},2600);return}
+ resetArm=false;store.set('skyBoard',[]);store.set('skyBest',0);$('board').innerHTML='<b>🏆 Papan Skor</b><br>— kosong —';
+ $('resetBoard').textContent='🗑 Reset Skor';updateHUD()};
+updateHUD();requestAnimationFrame(loop);
 // Paksi Naga Liman — original code-drawn boss inspired by Cirebon keraton motif:
 // garuda wings (paksi), dragon body (naga), elephant trunk (liman) holding a trisula,
 // black-and-gold with flames. Simplified shapes only; no copied artwork.
@@ -256,8 +328,8 @@ function drawBoss(t){const bx=788,by=262+Math.sin(s.elapsed*1.7)*52,flap=Math.si
  x.beginPath();x.moveTo(0,66);x.lineTo(-12,92);x.lineTo(12,92);x.closePath();x.fillStyle=gold;x.fill();x.restore();
  x.restore();
  // boss health bar
- if(!s.bossDefeated){x.fillStyle='#1c1917cc';x.fillRect(560,18,380,34);x.strokeStyle='#d4a017';x.strokeRect(560,18,380,34);
-  x.fillStyle='#dc2626';x.fillRect(566,38,368*Math.max(0,s.bossHp)/L.BOSS_HP,8);
-  x.fillStyle='#f5e6c4';x.textAlign='center';x.font='900 15px system-ui';x.fillText('PAKSI NAGA LIMAN',750,33)}}
+ if(!s.bossDefeated){x.fillStyle='#1c1917cc';x.fillRect(560,60,380,34);x.strokeStyle='#d4a017';x.strokeRect(560,60,380,34);
+  x.fillStyle='#dc2626';x.fillRect(566,80,368*Math.max(0,s.bossHp)/L.BOSS_HP,8);
+  x.fillStyle='#f5e6c4';x.textAlign='center';x.font='900 15px system-ui';x.fillText('PAKSI NAGA LIMAN',750,75)}}
 
 

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071426">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,13 +10,44 @@
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="apple-touch-icon" href="assets/icon.svg">
 <link rel="stylesheet" href="src/styles.css"></head>
-<body><main>
-<header><h1>SKY COURIER</h1><p>Mega Mendung Run · 60s</p></header>
-<section id="hud"><span id="score">Score 0</span><span id="lives">♥♥♥</span><span id="time">60</span><span id="combo"></span></section>
+<body>
+<div id="stage">
 <canvas id="game" width="960" height="540" aria-label="Sky Courier game canvas"></canvas>
-<div id="panel"><h2 id="title">Ready to fly? ✈️</h2><p id="msg">⭐ Stars · ⛈ dodge storms · boss at 0:20!</p>
-<button id="start">Start flight</button><button id="mute" aria-label="Toggle sound">Sound on</button></div>
-<footer>Cirebon sky · works offline · <span id="best"></span></footer>
-</main><script src="src/logic.js"></script><script src="src/game.js"></script>
+<section id="hud" aria-label="Status permainan">
+  <span id="score">⭐ 0</span>
+  <span id="lives" title="Nyawa">♥♥♥</span>
+  <span id="timeWrap"><span id="time">60</span><span id="timeBar"><i id="timeFill"></i></span></span>
+  <span id="combo" hidden></span>
+  <span id="bossInfo">👹 Bos 40d lagi</span>
+  <span id="best">Best 0</span>
+</section>
+<button id="pauseBtn" hidden aria-label="Jeda">⏸ PAUSE</button>
+<div id="toast" hidden></div>
+<div id="panel">
+  <h1 id="title">SKY COURIER</h1>
+  <p id="subtitle">Mega Mendung Run · 60 detik</p>
+  <ol id="howto">
+    <li>⭐ Kumpulkan bintang, hindari awan badai ⛈</li>
+    <li>👹 Bos Paksi Naga Liman muncul di 20 detik terakhir — bintang melukainya!</li>
+    <li>🎮 Gerak: geser jari / WASD / panah / controller · ⏸ Esc/P jeda</li>
+  </ol>
+  <div id="result" hidden></div>
+  <div id="board" hidden></div>
+  <div class="row">
+    <button id="start">▶ MULAI TERBANG</button>
+    <button id="mute" class="pill" aria-label="Suara">🔊 Suara</button>
+    <button id="resetBoard" class="pill" hidden>🗑 Reset Skor</button>
+  </div>
+</div>
+<div id="pausePanel" hidden>
+  <h2>⏸ JEDA</h2>
+  <button id="resumeBtn">▶ LANJUT</button>
+  <button id="restartBtn">↻ ULANG</button>
+  <button id="menuBtn">🏠 MENU UTAMA</button>
+  <button id="pauseMuteBtn">🔊 SUARA</button>
+</div>
+<div id="rotateGate"><div>📱↻<h2>Putar HP-nya, Bos!</h2><p>Sky Courier dimainkan landscape biar lega.</p></div></div>
+</div>
+<script src="src/logic.js"></script><script src="src/game.js"></script>
 <script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 </body></html>
