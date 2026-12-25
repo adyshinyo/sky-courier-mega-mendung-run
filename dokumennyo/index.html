@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<title>DokumenNyo — Baca PDF, Word, Excel, PPT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Roboto,Arial,sans-serif;background:#fff8ec;color:#123}
+header{display:flex;align-items:center;gap:8px;background:#0b6e6e;color:#fff;padding:6px 10px;position:sticky;top:0;z-index:30}
+header img{width:38px;height:38px;border-radius:9px;flex:none}header h1{font-size:18px;margin:0;line-height:1.15;white-space:nowrap}header small{opacity:.9;font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+header .sp{flex:1}.hbtn{background:#ffffff2b;color:#fff;border:0;border-radius:18px;padding:7px 11px;font-size:14px;flex:none;white-space:nowrap}
+main{padding:10px;max-width:900px;margin:auto}
+.big{display:block;width:100%;background:#ff7a1a;color:#fff;border:0;border-radius:16px;padding:18px;font-size:19px;font-weight:700;margin:10px 0}
+.big.teal{background:#0b6e6e}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+input[type=search],input[type=text],input[type=number],input[type=password],textarea,select{width:100%;padding:12px;border:1.5px solid #bcd;border-radius:12px;font-size:16px;background:#fff;color:#123}
+.card{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 10px #0001}
+.doc{display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid #eee;cursor:pointer}
+.doc .ic{font-size:28px;flex:none}.doc>div{min-width:0}.doc b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.doc small{color:#678;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star{background:none;border:0;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.tool{background:#fff;border:1.5px solid #d8e6e6;border-radius:14px;padding:14px 8px;font-size:15px;text-align:center}
+.tool span{display:block;font-size:26px;margin-bottom:5px}
+#reader{display:none;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+#pageWrap{overflow:auto;max-height:calc(100dvh - 352px);min-height:180px;background:#e8e2d4;border-radius:14px;padding:8px}
+#page{background:#fff;margin:auto;padding:14px;min-height:320px;box-shadow:0 3px 14px #0002;line-height:1.65;word-wrap:break-word;position:relative;transform-origin:top left}
+#page h2{color:#0b6e6e;margin:.2em 0 .5em;font-size:1.25em}.tblWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tblWrap::-webkit-scrollbar{display:none}#page table{border-collapse:collapse;width:max-content;min-width:100%;font-size:.88em;line-height:1.3}
+#page td,#page th{border:1px solid #cbd;padding:4px 7px;vertical-align:top;white-space:nowrap}#page tr:first-child td{background:#eef6f6;font-weight:600}
+#page table.xlsx{border-collapse:collapse;table-layout:fixed;width:auto;min-width:0;font-size:14.67px;line-height:1.15;color:#000;background:#fff}
+#page table.xlsx td{border:0;padding:0 2px;vertical-align:bottom;white-space:nowrap;overflow:hidden;background:transparent;font-weight:400}
+#page table.xlsx.grid td{border:1px solid #d9dee3}
+#page table.xlsx td.wrap{white-space:pre-wrap;word-break:break-word}
+body.dark #page table.xlsx{background:#fff;color:#000}
+#page img{max-width:100%}mark{background:#ffe14d}
+.docPage{position:relative;background:#fff;color:#000;margin:auto;box-shadow:0 2px 10px #0002;font-family:Calibri,Arial,sans-serif;line-height:1.35;overflow:hidden}
+.docPage p{margin:0 0 6px}
+body.dark .docPage{background:#fff;color:#000}
+.anno{position:absolute;background:#fff59d;border:1px solid #e0a800;border-radius:8px;padding:4px 8px;font-size:14px;max-width:70%}
+.sig{position:absolute;max-width:45%}
+.bar{display:flex;gap:5px;align-items:center;margin:6px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}
+.bar button{background:#0b6e6e;color:#fff;border:0;border-radius:18px;padding:8px 11px;font-size:14px;flex:none;white-space:nowrap;height:38px;line-height:1}
+.bar button.alt{background:#fff;color:#0b6e6e;border:1.5px solid #0b6e6e}
+.bar input{width:52px;height:38px;flex:none;padding:6px;text-align:center;font-size:15px}.bar span{flex:none;white-space:nowrap;font-size:14px}#docName{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+#drawer{display:none;position:fixed;inset:auto 0 0 0;max-height:72dvh;overflow:auto;background:#fff;z-index:60;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 24px #0004}
+#toolBar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible;margin:6px 0 2px}
+#toolBar button{min-width:0;width:100%;padding:8px 1px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+#editBar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.2fr);gap:6px;width:100%;margin:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#fff8ecf2;backdrop-filter:blur(8px);box-shadow:0 -3px 16px #0003;overflow:visible}
+#editBar button{min-width:0;width:100%;height:48px;padding:8px 2px;font-size:clamp(13px,4vw,16px);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+@media (orientation:landscape){#pageWrap{max-height:calc(100dvh - 235px)}}
+@media (max-width:380px){#toolBar button{font-size:11px}}
+body.dark #editBar{background:#10161cf2}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#123;color:#fff;padding:12px 18px;border-radius:24px;display:none;z-index:99;max-width:92vw;text-align:center}
+#err{display:none;background:#ffe1e1;border:1.5px solid #d33;border-radius:12px;padding:12px;margin:10px 0;white-space:pre-wrap}
+label{font-size:14px;color:#456;display:block;margin:10px 0 4px}
+dialog{border:0;border-radius:18px;padding:20px;max-width:92vw;width:430px}dialog::backdrop{background:#0008}
+canvas#sigPad{border:1.5px dashed #89a;border-radius:12px;width:100%;touch-action:none;background:#fff}
+body.dark{background:#10161c;color:#e8eef2}body.dark .card,body.dark .tool,body.dark #drawer{background:#1b242e;color:#e8eef2}
+body.dark #page{background:#1e2833;color:#e8eef2}body.sepia #page{background:#f6ead2;color:#43331d}
+#page td[contenteditable="true"]{outline:2px dashed #ff7a1a;outline-offset:-2px;background:#fff7e8!important;cursor:text}
+.editUnit{width:100%;margin:4px 0 10px;min-height:44px}
+.editLbl{font-size:13px;color:#567;font-weight:700}
+#saveEditBtn:disabled,#undoEditBtn:disabled{opacity:.45}
+@media print{header,.bar,#drawer,#home{display:none!important}#pageWrap{max-height:none;overflow:visible}}
+</style></head><body>
+<header><img id="logo" alt="DokumenNyo" src="data:image/jpeg;base64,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"><div><h1>DokumenNyo</h1><small>PDF • Word • Excel • PPT • offline</small></div>
+<div class="sp"></div><button class="hbtn" id="lockBtn">🔒 Kunci</button></header>
+<main>
+<div id="err"></div>
+<section id="home">
+<button class="big" id="openBtn">📂 Buka Dokumen</button>
+<div class="row"><button class="big teal" id="scanBtn">📷 Scan jadi PDF</button>
+<button class="big teal" id="mergeBtn">🧩 Gabung PDF</button></div>
+<p style="color:#567">Format terbaca: <b>PDF, DOCX, XLSX, PPTX, TXT, CSV, RTF, EPUB, JPG/PNG/WEBP</b>. File tidak diunggah, semua di HP.</p>
+<input type="search" id="searchFiles" placeholder="🔎 Cari file terakhir…">
+<div class="card"><h3>🕘 Terakhir &amp; Favorit</h3><div id="recent">Belum ada. Buka dokumen dulu bos.</div></div>
+<div class="card"><h3>🗂️ Folder / Proyek</h3><div class="row"><input type="text" id="folderName" placeholder="Nama folder, mis. Kerja"><button class="tool" id="folderBtn">➕ Buat</button></div><div id="folders"></div></div>
+</section>
+<section id="reader">
+<div class="bar"><button id="backBtn">⬅</button><b id="docName"></b>
+<button class="alt" id="favBtn">☆</button><button class="alt" id="menuBtn">☰</button></div>
+<div class="bar"><button id="prevBtn">◀</button><input type="number" id="pageNum" min="1"><span id="pageInfo"></span>
+<button id="nextBtn">▶</button><button class="alt" id="zoomOut">−</button><span id="zoomInfo">100%</span>
+<button class="alt" id="zoomIn">+</button><button class="alt" id="rotateBtn">⟳</button>
+<button class="alt" id="fullBtn">⛶</button><button class="alt" id="fitBtn">⤢ Fit</button></div>
+<div id="pageWrap"><div id="page"></div></div>
+<div class="bar" id="toolBar"><button id="speakBtn">🔊 Baca</button><button class="alt" id="bookmarkBtn">🔖 Tandai</button>
+<button class="alt" id="noteBtn">📝 Catatan</button><button class="alt" id="shareBtn">📤 Bagikan</button>
+<button class="alt" id="printBtn">🖨️ Cetak</button></div>
+<div class="bar" id="editBar"><button id="editBtn">✏️ Edit Isi</button>
+<button class="alt" id="undoEditBtn" disabled>↩️ Undo</button>
+<button id="saveEditBtn" disabled style="background:#ff7a1a">💾 Simpan Baru</button></div>
+</section>
+</main>
+<div id="drawer"><div class="bar"><b style="flex:1">🛠️ Alat Dokumen</b><button class="alt" id="closeDrawer">✕ Tutup</button></div>
+<input type="search" id="searchDoc" placeholder="🔎 Cari kata di dokumen, Enter">
+<div class="grid" style="margin-top:12px">
+<button class="tool" data-tool="toc"><span>📑</span>Daftar Isi</button>
+<button class="tool" data-tool="thumbs"><span>🖼️</span>Thumbnail Halaman</button>
+<button class="tool" data-tool="highlight"><span>🖍️</span>Highlight Pilihan</button>
+<button class="tool" data-tool="sign"><span>✍️</span>Tanda Tangan</button>
+<button class="tool" data-tool="form"><span>🧾</span>Isi Form</button>
+<button class="tool" data-tool="split"><span>✂️</span>Pisah Halaman</button>
+<button class="tool" data-tool="compress"><span>🗜️</span>Kompres PDF</button>
+<button class="tool" data-tool="ocr"><span>🔤</span>OCR Foto</button>
+<button class="tool" data-tool="toImage"><span>📸</span>Halaman jadi Foto</button>
+<button class="tool" data-tool="toText"><span>📄</span>Convert TXT/Word</button>
+<button class="tool" data-tool="dict"><span>🌐</span>Kamus/Terjemah</button>
+<button class="tool" data-tool="delPage"><span>🗑️</span>Hapus Halaman Ini</button>
+<button class="tool" data-tool="edit"><span>✏️</span>Edit Isi + Simpan Baru</button>
+<button class="tool" data-tool="undo"><span>↩️</span>Undo Coretan</button>
+</div>
+<label>Mode kertas</label><select id="theme"><option value="">Terang</option><option value="dark">Malam</option><option value="sepia">Sepia nyaman mata</option></select>
+<label>Ukuran huruf <b id="fontInfo">17</b>px</label><input type="range" id="fontSize" min="13" max="28" value="17" style="width:100%">
+<label>Spasi baris <b id="lhInfo">1.65</b></label><input type="range" id="lineHeight" min="120" max="220" value="165" style="width:100%">
+<label>Warna kertas</label><input type="color" id="paperColor" value="#ffffff" style="width:100%;height:44px">
+<div id="drawerOut" style="margin-top:12px"></div>
+</div>
+<dialog id="dlg"><div id="dlgBody"></div><div class="bar"><button id="dlgOk">Oke</button><button class="alt" id="dlgCancel">Batal</button></div></dialog>
+<div id="toast"></div>
+<input type="file" id="fileInput" multiple hidden accept="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain,text/csv,application/rtf,application/epub+zip,image/*,.pdf,.docx,.xlsx,.pptx,.txt,.csv,.rtf,.epub">
+<input type="file" id="scanInput" hidden accept="image/*" capture="environment">
+<input type="file" id="mergeInput" multiple hidden accept=".pdf">
+<input type="file" id="ocrInput" hidden accept="image/*">
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",3600)}
+function showErr(m){const e=$("err");e.textContent=m;e.style.display=m?"block":"none"}
+let doc=null,pageIdx=0,zoom=1,rotation=0,undoStack=[];
+let editMode=false,editChanges=new Map(),editUndo=[];
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem("dn_"+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem("dn_"+k,JSON.stringify(v))}catch(e){}}};
+let idb;function openIdb(){return new Promise(res=>{const r=indexedDB.open("dokumennyo",1);
+r.onupgradeneeded=()=>r.result.createObjectStore("files",{keyPath:"name"});
+r.onsuccess=()=>{idb=r.result;res()};r.onerror=()=>res()})}
+function idbPut(name,blob){if(!idb)return;try{idb.transaction("files","readwrite").objectStore("files").put({name,blob})}catch(e){}}
+function idbGet(name){return new Promise(res=>{if(!idb)return res(null);
+const q=idb.transaction("files").objectStore("files").get(name);
+q.onsuccess=()=>res(q.result?q.result.blob:null);q.onerror=()=>res(null)})}
+/* ---------- ZIP (docx/xlsx/pptx/epub) ---------- */
+async function inflate(bytes,fmt){const ds=new DecompressionStream(fmt);
+const buf=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+return new Uint8Array(buf)}
+async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf),files={};
+let eocd=-1;for(let i=u.length-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+if(eocd<0)throw new Error("File zip rusak");
+let off=dv.getUint32(eocd+16,true);const count=dv.getUint16(eocd+10,true);
+for(let n=0;n<count;n++){if(dv.getUint32(off,true)!==0x02014b50)break;
+const method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true);
+const nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true);
+const lho=dv.getUint32(off+42,true);
+const name=new TextDecoder().decode(u.subarray(off+46,off+46+nlen));
+const lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true);
+const start=lho+30+lnlen+lelen,data=u.subarray(start,start+csize);
+files[name]=method===0?data:await inflate(data,"deflate-raw");
+off+=46+nlen+elen+clen}
+return files}
+const xmlText=b=>new TextDecoder().decode(b);
+function stripTags(x){const d=document.createElement("div");d.innerHTML=x.replace(/<[^>]+>/g," ");return d.textContent.replace(/\s+/g," ").trim()}
+function parasFromXml(xml,tag){const out=[];const re=new RegExp("<"+tag+"[ >][\\s\\S]*?</"+tag+">","g");
+for(const m of xml.match(re)||[]){const t=stripTags(m.replace(/<[^:>]*:t[^>]*>/g," ").replace(/<a:br[^>]*>/g," "));if(t)out.push(t)}return out}
+function chunkPages(lines,per,title){const pages=[];for(let i=0;i<Math.max(1,lines.length);i+=per){
+const part=lines.slice(i,i+per);pages.push({title:(title||"Halaman")+" "+(pages.length+1),
+html:part.map(l=>"<p>"+esc(l)+"</p>").join("")||"<p>(kosong)</p>",text:part.join("\n")})}return pages}
+/* ---------- DOCX/PPTX: layout asli (posisi, gaya, tabel, gambar) ---------- */
+function relMap(f,path){const doc=xlXml(f[path]);const out={};
+if(doc)for(const r of xlFind(doc,"Relationship"))out[xlAttr(r,"Id")]={target:xlAttr(r,"Target")||"",type:xlAttr(r,"Type")||""};
+return out}
+function resolveTarget(base,target){if(!target)return"";
+if(target.startsWith("/"))return target.slice(1);
+const parts=(base?base.split("/"):[]).concat(target.split("/"));const out=[];
+for(const p of parts){if(p==="..")out.pop();else if(p&&p!==".")out.push(p)}
+return out.join("/")}
+function imgDataUrl(bytes,name){if(!bytes)return null;
+const ext=(name.split(".").pop()||"").toLowerCase();
+const mime={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",
+bmp:"image/bmp",webp:"image/webp",svg:"image/svg+xml",emf:"image/emf",wmf:"image/wmf"}[ext];
+if(!mime||ext==="emf"||ext==="wmf")return null;
+let bin="";for(let i=0;i<bytes.length;i+=32768)
+bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+return"data:"+mime+";base64,"+btoa(bin)}
+function aColor(el,theme){if(!el)return null;
+const srgb=xlKid(el,"srgbClr");if(srgb)return"#"+xlAttr(srgb,"val");
+const sys=xlKid(el,"sysClr");if(sys)return"#"+(xlAttr(sys,"lastClr")||"000000");
+const sch=xlKid(el,"schemeClr");
+if(sch&&theme){const map={lt1:0,dk1:1,lt2:2,dk2:3,accent1:4,accent2:5,accent3:6,
+accent4:7,accent5:8,accent6:9,hlink:10,folHlink:11,bg1:0,tx1:1,bg2:2,tx2:3};
+const hex=theme[map[xlAttr(sch,"val")]];if(hex)return"#"+hex}
+return null}
+function aFill(el,theme){if(!el)return null;
+const solid=xlKid(el,"solidFill");if(solid)return aColor(solid,theme);
+const grad=xlKid(el,"gradFill");
+if(grad){const stops=xlFind(grad,"gs").map(gs=>aColor(gs,theme)).filter(Boolean);
+if(stops.length)return"linear-gradient(135deg,"+stops.join(",")+")"}
+if(xlKid(el,"noFill"))return"transparent";
+return null}
+async function parseDocx(buf){const f=await unzip(buf);
+const doc=xlXml(f["word/document.xml"]);if(!doc)throw new Error("Dokumen Word rusak");
+const rels=relMap(f,"word/_rels/document.xml.rels");
+/* styles */
+const styles={};const stDoc=xlXml(f["word/styles.xml"]);
+if(stDoc)for(const st of xlFind(stDoc,"style"))styles[xlAttr(st,"styleId")]={el:st,
+basedOn:xlKid(st,"basedOn")?xlAttr(xlKid(st,"basedOn"),"val"):null,
+name:xlKid(st,"name")?xlAttr(xlKid(st,"name"),"val"):""};
+function styleChain(id){const chain=[];let cur=id,guard=0;
+while(cur&&styles[cur]&&guard++<10){chain.unshift(styles[cur].el);cur=styles[cur].basedOn}
+return chain}
+function wVal(el,name){const e=el?xlKid(el,name):null;return e?xlAttr(e,"val"):null}
+function rPrCss(rPr){const css=[];if(!rPr)return css;
+if(xlKid(rPr,"b")&&wVal(rPr,"b")!=="0"&&wVal(rPr,"b")!=="false")css.push("font-weight:700");
+if(xlKid(rPr,"i")&&wVal(rPr,"i")!=="0")css.push("font-style:italic");
+if(xlKid(rPr,"u")&&wVal(rPr,"u")!=="none")css.push("text-decoration:underline");
+if(xlKid(rPr,"strike"))css.push("text-decoration:line-through");
+const sz=wVal(rPr,"sz");if(sz)css.push("font-size:"+(+sz/2*96/72).toFixed(1)+"px");
+const col=wVal(rPr,"color");if(col&&col!=="auto")css.push("color:#"+col);
+const fonts=xlKid(rPr,"rFonts");
+const fname=fonts?(xlAttr(fonts,"ascii")||xlAttr(fonts,"hAnsi")||xlAttr(fonts,"cs")):null;
+if(fname)css.push("font-family:'"+fname.replace(/'/g,"")+"',Calibri,Arial,sans-serif");
+const hl=wVal(rPr,"highlight");const hlMap={yellow:"#ffff00",green:"#00ff00",cyan:"#00ffff",
+magenta:"#ff00ff",blue:"#0000ff",red:"#ff0000",gray:"#808080",lightGray:"#d3d3d3"};
+if(hl&&hlMap[hl])css.push("background:"+hlMap[hl]);
+const shd=xlKid(rPr,"shd");if(shd&&xlAttr(shd,"fill")&&xlAttr(shd,"fill")!=="auto")
+css.push("background:#"+xlAttr(shd,"fill"));
+const va=wVal(rPr,"vertAlign");
+if(va==="superscript")css.push("vertical-align:super;font-size:.75em");
+if(va==="subscript")css.push("vertical-align:sub;font-size:.75em");
+if(xlKid(rPr,"caps"))css.push("text-transform:uppercase");
+if(xlKid(rPr,"smallCaps"))css.push("font-variant:small-caps");
+return css}
+function pPrCss(pPr){const css=[];if(!pPr)return css;
+const jc=wVal(pPr,"jc");
+if(jc)css.push("text-align:"+({both:"justify",distribute:"justify",start:"left",end:"right"}[jc]||jc));
+const sp=xlKid(pPr,"spacing");
+if(sp){if(xlAttr(sp,"before"))css.push("margin-top:"+(+xlAttr(sp,"before")/15)+"px");
+if(xlAttr(sp,"after"))css.push("margin-bottom:"+(+xlAttr(sp,"after")/15)+"px");
+if(xlAttr(sp,"line")){const rule=xlAttr(sp,"lineRule");
+css.push("line-height:"+(rule==="exact"||rule==="atLeast"?(+xlAttr(sp,"line")/15)+"px":(+xlAttr(sp,"line")/240)))}}
+const ind=xlKid(pPr,"ind");
+if(ind){if(xlAttr(ind,"left"))css.push("margin-left:"+(+xlAttr(ind,"left")/15)+"px");
+if(xlAttr(ind,"right"))css.push("margin-right:"+(+xlAttr(ind,"right")/15)+"px");
+if(xlAttr(ind,"firstLine"))css.push("text-indent:"+(+xlAttr(ind,"firstLine")/15)+"px");
+if(xlAttr(ind,"hanging"))css.push("text-indent:-"+(+xlAttr(ind,"hanging")/15)+"px")}
+const shd=xlKid(pPr,"shd");if(shd&&xlAttr(shd,"fill")&&xlAttr(shd,"fill")!=="auto")
+css.push("background:#"+xlAttr(shd,"fill"));
+return css}
+/* numbering */
+const numMap={};const numDoc=xlXml(f["word/numbering.xml"]);
+if(numDoc){const abstracts={};
+for(const a of xlFind(numDoc,"abstractNum")){const levels={};
+for(const lvl of xlKids(a,"lvl"))levels[xlAttr(lvl,"ilvl")]={fmt:wVal(lvl,"numFmt"),
+text:wVal(lvl,"lvlText")||"•"};
+abstracts[xlAttr(a,"abstractNumId")]=levels}
+for(const n of xlFind(numDoc,"num")){const abs=wVal(n,"abstractNumId");
+numMap[xlAttr(n,"numId")]=abstracts[abs]||{}}}
+const counters={};
+function listPrefix(pPr){const numPr=pPr?xlKid(pPr,"numPr"):null;if(!numPr)return"";
+const numId=wVal(numPr,"numId"),ilvl=+(wVal(numPr,"ilvl")||0);
+const lvl=(numMap[numId]||{})[ilvl]||{fmt:"bullet",text:"•"};
+if(lvl.fmt==="bullet"||lvl.fmt==="none")return lvl.fmt==="none"?"":"• ";
+const key=numId+"_"+ilvl;counters[key]=(counters[key]||0)+1;
+for(const k of Object.keys(counters))if(k.startsWith(numId+"_")&&+k.split("_")[1]>ilvl)delete counters[k];
+let n=counters[key];let label=String(n);
+if(lvl.fmt==="lowerLetter")label=String.fromCharCode(96+n);
+if(lvl.fmt==="upperLetter")label=String.fromCharCode(64+n);
+if(lvl.fmt==="lowerRoman"||lvl.fmt==="upperRoman"){const R=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+label="";let x=n;for(const[v,s]of R)while(x>=v){label+=s;x-=v}
+if(lvl.fmt==="lowerRoman")label=label.toLowerCase()}
+return(lvl.text||"%1.").replace(/%\d/g,label)+" "}
+let textAll=[];
+function runHtml(r,styleRPr){let html="";
+const rPr=xlKid(r,"rPr");
+const css=[...rPrCss(styleRPr),...rPrCss(rPr)];
+for(const node of r.children){
+if(node.localName==="t"){html+=esc(node.textContent);textAll.push(node.textContent)}
+else if(node.localName==="tab"){html+="&emsp;";textAll.push("\t")}
+else if(node.localName==="br"||node.localName==="cr"){html+="<br>";textAll.push("\n")}
+else if(node.localName==="drawing"||node.localName==="pict"){
+const blip=xlFind(node,"blip")[0];
+const rid=blip?(blip.getAttribute("r:embed")||[...blip.attributes].find(a=>a.localName==="embed")?.value):null;
+const rel=rid?rels[rid]:null;
+if(rel){const path=resolveTarget("word",rel.target);
+const url=imgDataUrl(f[path],path);
+const ext=xlFind(node,"extent")[0];
+const w=ext?Math.round(+xlAttr(ext,"cx")/9525):null;
+const h=ext?Math.round(+xlAttr(ext,"cy")/9525):null;
+if(url)html+='<img src="'+url+'" style="max-width:100%'+(w?";width:"+w+"px":"")+(h?";height:"+h+"px":"")+'">'}}}
+return css.length&&html?'<span style="'+esc(css.join(";"))+'">'+html+"</span>":html}
+function paraHtml(p){const pPr=xlKid(p,"pPr");
+const styleId=wVal(pPr,"pStyle");
+const chain=styleChain(styleId);
+let css=[],styleRPr=null;
+for(const st of chain){css.push(...pPrCss(xlKid(st,"pPr")));styleRPr=xlKid(st,"rPr")||styleRPr}
+css.push(...pPrCss(pPr));
+const name=styleId&&styles[styleId]?styles[styleId].name:"";
+const heading=/heading\s*(\d)|judul\s*(\d)/i.exec(name||styleId||"");
+if(heading&&!css.some(c=>c.startsWith("font-size")))
+css.push("font-size:"+([26,21,18,16,15,14][+(heading[1]||heading[2])-1]||16)+"px","font-weight:700");
+let inner=listPrefix(pPr);
+if(!inner)for(const st of chain){inner=listPrefix(xlKid(st,"pPr"));if(inner)break}
+for(const node of p.children){
+if(node.localName==="r")inner+=runHtml(node,styleRPr);
+else if(node.localName==="hyperlink"){const rid=node.getAttribute("r:id")||
+[...node.attributes].find(a=>a.localName==="id")?.value;
+const href=rid&&rels[rid]?rels[rid].target:"#";
+inner+='<a href="'+esc(href)+'" style="color:#0563c1;text-decoration:underline">'
++xlKids(node,"r").map(r=>runHtml(r,styleRPr)).join("")+"</a>"}
+else if(node.localName==="smartTag"||node.localName==="sdt"){
+for(const r of xlFind(node,"r"))inner+=runHtml(r,styleRPr)}}
+textAll.push("\n");
+const pageBreak=xlFind(p,"br").some(b=>xlAttr(b,"type")==="page")||
+(pPr&&xlKid(pPr,"pageBreakBefore"));
+return{html:'<p style="margin:0 0 6px;'+esc(css.join(";"))+'">'+(inner||"&nbsp;")+"</p>",
+pageBreak:!!pageBreak}}
+function tableHtml(tbl){const grid=xlKid(tbl,"tblGrid");
+const cols=grid?xlKids(grid,"gridCol").map(c=>Math.round(+xlAttr(c,"w")/15)):[];
+const tblPr=xlKid(tbl,"tblPr");
+let html='<table style="border-collapse:collapse;table-layout:fixed;margin:6px 0;width:'
++(cols.length?cols.reduce((a,b)=>a+b,0)+"px":"100%")+'">';
+if(cols.length)html+="<colgroup>"+cols.map(w=>'<col style="width:'+w+'px">').join("")+"</colgroup>";
+for(const tr of xlKids(tbl,"tr")){const trPr=xlKid(tr,"trPr");
+const hEl=trPr?xlKid(trPr,"trHeight"):null;
+html+="<tr"+(hEl?' style="height:'+Math.round(+xlAttr(hEl,"val")/15)+'px"':"")+">";
+for(const tc of xlKids(tr,"tc")){const tcPr=xlKid(tc,"tcPr");const css=[];
+const shd=tcPr?xlKid(tcPr,"shd"):null;
+if(shd&&xlAttr(shd,"fill")&&xlAttr(shd,"fill")!=="auto")css.push("background:#"+xlAttr(shd,"fill"));
+const borders=tcPr?xlKid(tcPr,"tcBorders"):null;
+const tblBorders=tblPr?xlKid(tblPr,"tblBorders"):null;
+for(const s of["top","left","bottom","right"]){
+const b=(borders&&xlKid(borders,s))||(tblBorders&&xlKid(tblBorders,s));
+if(b&&xlAttr(b,"val")&&xlAttr(b,"val")!=="nil"&&xlAttr(b,"val")!=="none"){
+const w=Math.max(1,Math.round((+xlAttr(b,"sz")||4)/8));
+const col=xlAttr(b,"color")&&xlAttr(b,"color")!=="auto"?"#"+xlAttr(b,"color"):"#000";
+css.push("border-"+s+":"+w+"px "+(xlAttr(b,"val")==="dashed"?"dashed":xlAttr(b,"val")==="dotted"?"dotted":"solid")+" "+col)}
+else css.push("border-"+s+":1px solid #bfbfbf")}
+const va=tcPr?wVal(tcPr,"vAlign"):null;
+css.push("vertical-align:"+(va==="center"?"middle":va||"top"),"padding:2px 6px");
+const span=tcPr?wVal(tcPr,"gridSpan"):null;
+const vMerge=tcPr?xlKid(tcPr,"vMerge"):null;
+if(vMerge&&!xlAttr(vMerge,"val")){html+="<td></td>";continue}
+html+="<td"+(span&&+span>1?' colspan="'+span+'"':"")+' style="'+esc(css.join(";"))+'">';
+for(const node of tc.children){
+if(node.localName==="p")html+=paraHtml(node).html;
+else if(node.localName==="tbl")html+=tableHtml(node)}
+html+="</td>"}
+html+="</tr>"}
+return html+"</table>"}
+const body=xlFind(doc,"body")[0];
+let sectPr=body?xlKid(body,"sectPr"):null;
+const pgSz=sectPr?xlKid(sectPr,"pgSz"):null;
+const pgMar=sectPr?xlKid(sectPr,"pgMar"):null;
+const pageW=pgSz?Math.round(+xlAttr(pgSz,"w")/15):794;
+const pageH=pgSz?Math.round(+xlAttr(pgSz,"h")/15):1123;
+const mar={top:pgMar?Math.round(+xlAttr(pgMar,"top")/15):72,
+right:pgMar?Math.round(+xlAttr(pgMar,"right")/15):72,
+bottom:pgMar?Math.round(+xlAttr(pgMar,"bottom")/15):72,
+left:pgMar?Math.round(+xlAttr(pgMar,"left")/15):72};
+function headerFooter(kind){if(!sectPr)return"";
+const ref=xlKids(sectPr,kind+"Reference")[0];if(!ref)return"";
+const rid=ref.getAttribute("r:id")||[...ref.attributes].find(a=>a.localName==="id")?.value;
+const rel=rid?rels[rid]:null;if(!rel)return"";
+const hdoc=xlXml(f[resolveTarget("word",rel.target)]);if(!hdoc)return"";
+return xlFind(hdoc,"p").map(p=>paraHtml(p).html).join("")}
+const headerHtml=headerFooter("header"),footerHtml=headerFooter("footer");
+const pages=[];let cur="";
+const flush=()=>{pages.push({title:"Halaman "+(pages.length+1),
+html:'<div class="docPage" style="width:'+pageW+'px;min-height:'+pageH+'px;padding:'
++mar.top+"px "+mar.right+"px "+mar.bottom+"px "+mar.left+'px">'
++(headerHtml?'<div style="border-bottom:1px solid #ddd;margin-bottom:10px">'+headerHtml+"</div>":"")
++cur+(footerHtml?'<div style="border-top:1px solid #ddd;margin-top:10px">'+footerHtml+"</div>":"")
++"</div>",text:""});cur=""};
+if(body)for(const node of body.children){
+if(node.localName==="p"){const r=paraHtml(node);
+if(r.pageBreak&&cur)flush();cur+=r.html}
+else if(node.localName==="tbl"){cur+=tableHtml(node);textAll.push("\n")}}
+if(cur||!pages.length)flush();
+const allText=textAll.join("");
+pages.forEach((p,i)=>p.text=allText);
+return pages}
+async function parsePptx(buf){const f=await unzip(buf);
+const theme=xlTheme(f);
+const pres=xlXml(f["ppt/presentation.xml"]);
+const presRels=relMap(f,"ppt/_rels/presentation.xml.rels");
+const sldSz=pres?xlFind(pres,"sldSz")[0]:null;
+const slideW=sldSz?Math.round(+xlAttr(sldSz,"cx")/9525):1280;
+const slideH=sldSz?Math.round(+xlAttr(sldSz,"cy")/9525):720;
+let slidePaths=[];
+if(pres)for(const id of xlFind(pres,"sldId")){
+const rid=id.getAttribute("r:id")||[...id.attributes].find(a=>a.localName==="id")?.value;
+const rel=rid?presRels[rid]:null;
+if(rel)slidePaths.push(resolveTarget("ppt",rel.target))}
+slidePaths=slidePaths.filter(p=>f[p]);
+if(!slidePaths.length)slidePaths=Object.keys(f).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n))
+.sort((a,b)=>(+a.match(/\d+/)[0])-(+b.match(/\d+/)[0]));
+if(!slidePaths.length)throw new Error("Slide tidak ditemukan");
+function txBodyHtml(txBody,scale){if(!txBody)return{html:"",text:""};
+let html="",text="";
+for(const p of xlKids(txBody,"p")){const pPr=xlKid(p,"pPr");const css=["margin:0"];
+const algn=pPr?xlAttr(pPr,"algn"):null;
+if(algn)css.push("text-align:"+({ctr:"center",r:"right",just:"justify",dist:"justify"}[algn]||"left"));
+const lnSpc=pPr?xlKid(pPr,"lnSpc"):null;
+if(lnSpc){const pct=xlKid(lnSpc,"spcPct");if(pct)css.push("line-height:"+(+xlAttr(pct,"val")/100000))}
+const spcBef=pPr?xlKid(pPr,"spcBef"):null;
+if(spcBef){const pts=xlKid(spcBef,"spcPts");if(pts)css.push("margin-top:"+(+xlAttr(pts,"val")/100*96/72*scale)+"px")}
+const spcAft=pPr?xlKid(pPr,"spcAft"):null;
+if(spcAft){const pts=xlKid(spcAft,"spcPts");if(pts)css.push("margin-bottom:"+(+xlAttr(pts,"val")/100*96/72*scale)+"px")}
+const lvl=pPr?+(xlAttr(pPr,"lvl")||0):0;
+if(lvl)css.push("margin-left:"+(lvl*24*scale)+"px");
+let inner="";
+const buChar=pPr?xlKid(pPr,"buChar"):null;
+if(buChar)inner+=esc(xlAttr(buChar,"char")||"•")+" ";
+else if(pPr&&xlKid(pPr,"buAutoNum"))inner+="• ";
+for(const node of p.children){
+if(node.localName==="r"||node.localName==="fld"){
+const rPr=xlKid(node,"rPr");const t=xlKid(node,"t");
+const val=t?t.textContent:"";text+=val;const rcss=[];
+if(rPr){const sz=xlAttr(rPr,"sz");
+if(sz)rcss.push("font-size:"+(+sz/100*96/72*scale).toFixed(1)+"px");
+if(xlAttr(rPr,"b")==="1")rcss.push("font-weight:700");
+if(xlAttr(rPr,"i")==="1")rcss.push("font-style:italic");
+if(xlAttr(rPr,"u")&&xlAttr(rPr,"u")!=="none")rcss.push("text-decoration:underline");
+const col=aFill(rPr,theme);if(col)rcss.push("color:"+col);
+const latin=xlKid(rPr,"latin");
+if(latin)rcss.push("font-family:'"+String(xlAttr(latin,"typeface")).replace(/'/g,"")+"',Calibri,Arial,sans-serif")}
+inner+=rcss.length?'<span style="'+esc(rcss.join(";"))+'">'+esc(val)+"</span>":esc(val)}
+else if(node.localName==="br"){inner+="<br>";text+="\n"}}
+text+="\n";
+html+='<p style="'+esc(css.join(";"))+'">'+(inner||"&nbsp;")+"</p>"}
+return{html,text}}
+return slidePaths.map((path,si)=>{const doc=xlXml(f[path]);
+const root=doc?doc.documentElement:null;
+const rels=relMap(f,path.replace(/slides\//,"slides/_rels/")+".rels");
+let bg="#fff";
+const bgEl=xlFind(root,"bg")[0];
+if(bgEl){const fill=aFill(xlKid(bgEl,"bgPr")||bgEl,theme);if(fill)bg=fill}
+let shapes="",text="";
+function shapeHtml(node,ox,oy,sx,sy){
+const spPr=xlKid(node,"spPr")||xlKid(node,"grpSpPr");
+const xfrm=spPr?xlKid(spPr,"xfrm"):null;
+const off=xfrm?xlKid(xfrm,"off"):null,ext=xfrm?xlKid(xfrm,"ext"):null;
+let x=ox,y=oy,w=200,h=60;
+if(off){x=ox+(+xlAttr(off,"x")/9525)*sx;y=oy+(+xlAttr(off,"y")/9525)*sy}
+if(ext){w=(+xlAttr(ext,"cx")/9525)*sx;h=(+xlAttr(ext,"cy")/9525)*sy}
+const rot=xfrm?+(xlAttr(xfrm,"rot")||0)/60000:0;
+if(node.localName==="grpSp"){
+const chOff=xfrm?xlKid(xfrm,"chOff"):null,chExt=xfrm?xlKid(xfrm,"chExt"):null;
+let csx=sx,csy=sy,cox=x,coy=y;
+if(chExt&&ext){csx=sx*(+xlAttr(ext,"cx")/+xlAttr(chExt,"cx"));
+csy=sy*(+xlAttr(ext,"cy")/+xlAttr(chExt,"cy"))}
+if(chOff){cox=x-(+xlAttr(chOff,"x")/9525)*csx;coy=y-(+xlAttr(chOff,"y")/9525)*csy}
+let out="";
+for(const child of node.children)
+if(["sp","pic","graphicFrame","grpSp","cxnSp"].includes(child.localName))
+out+=shapeHtml(child,cox,coy,csx,csy);
+return out}
+const base="position:absolute;left:"+Math.round(x)+"px;top:"+Math.round(y)
++"px;width:"+Math.round(w)+"px;height:"+Math.round(h)+"px;overflow:hidden"
++(rot?";transform:rotate("+rot+"deg)":"");
+if(node.localName==="pic"){
+const blip=xlFind(node,"blip")[0];
+const rid=blip?(blip.getAttribute("r:embed")||[...blip.attributes].find(a=>a.localName==="embed")?.value):null;
+const rel=rid?rels[rid]:null;
+if(rel){const p2=resolveTarget("ppt/slides",rel.target);
+const url=imgDataUrl(f[p2],p2);
+if(url)return'<img src="'+url+'" style="'+base+';object-fit:fill">' }
+return""}
+if(node.localName==="graphicFrame"){
+const tbl=xlFind(node,"tbl")[0];
+if(tbl){const grid=xlKid(tbl,"tblGrid");
+const cols=grid?xlKids(grid,"gridCol").map(c=>Math.round(+xlAttr(c,"w")/9525*sx)):[];
+let html='<div style="'+base+'"><table style="border-collapse:collapse;table-layout:fixed;width:100%">';
+if(cols.length)html+="<colgroup>"+cols.map(cw=>'<col style="width:'+cw+'px">').join("")+"</colgroup>";
+for(const tr of xlKids(tbl,"tr")){
+html+='<tr style="height:'+Math.round(+xlAttr(tr,"h")/9525*sy)+'px">';
+for(const tc of xlKids(tr,"tc")){const tcPr=xlKid(tc,"tcPr");
+const fill=tcPr?aFill(tcPr,theme):null;
+const t=txBodyHtml(xlKid(tc,"txBody"),sx);text+=t.text;
+html+='<td style="border:1px solid #bfbfbf;padding:2px 6px;vertical-align:top'
++(fill?";background:"+fill:"")+'">'+t.html+"</td>"}
+html+="</tr>"}
+return html+"</table></div>"}
+return""}
+/* sp / cxnSp */
+const fill=spPr?aFill(spPr,theme):null;
+let borderCss="";
+const ln=spPr?xlKid(spPr,"ln"):null;
+if(ln&&!xlKid(ln,"noFill")){const lc=aFill(ln,theme);
+const lw=xlAttr(ln,"w")?Math.max(1,Math.round(+xlAttr(ln,"w")/9525)) :1;
+borderCss="border:"+lw+"px solid "+(lc||"#000")+";"}
+const geom=spPr?xlKid(spPr,"prstGeom"):null;
+const prst=geom?xlAttr(geom,"prst"):"rect";
+let shapeCss="";
+if(prst==="ellipse"||prst==="oval")shapeCss="border-radius:50%;";
+else if(prst==="roundRect")shapeCss="border-radius:12px;";
+else if(prst==="triangle")shapeCss="clip-path:polygon(50% 0,100% 100%,0 100%);";
+else if(prst==="diamond")shapeCss="clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);";
+const tx=txBodyHtml(xlKid(node,"txBody"),sx);text+=tx.text;
+const bodyPr=xlFind(node,"bodyPr")[0];
+const anchor=bodyPr?xlAttr(bodyPr,"anchor"):null;
+const justify=anchor==="ctr"?"center":anchor==="b"?"flex-end":"flex-start";
+return'<div style="'+base+";"+shapeCss+borderCss
++(fill?";background:"+fill:"")
++';display:flex;flex-direction:column;justify-content:'+justify
++';padding:4px 8px">'+tx.html+"</div>"}
+const tree=xlFind(root,"spTree")[0];
+if(tree)for(const node of tree.children)
+if(["sp","pic","graphicFrame","grpSp","cxnSp"].includes(node.localName))
+shapes+=shapeHtml(node,0,0,1,1);
+return{title:"Slide "+(si+1),
+html:'<div class="docPage" style="width:'+slideW+'px;height:'+slideH
++'px;background:'+bg+';padding:0;overflow:hidden">'+shapes+"</div>",
+text:text||("Slide "+(si+1))}})}
+/* ---------- XLSX: render gaya asli (warna/merge/kolom/baris/font/border/alignment) ---------- */
+const XL_INDEXED=["000000","FFFFFF","FF0000","00FF00","0000FF","FFFF00","FF00FF","00FFFF","000000","FFFFFF","FF0000","00FF00","0000FF","FFFF00","FF00FF","00FFFF","800000","008000","000080","808000","800080","008080","C0C0C0","808080","9999FF","993366","FFFFCC","CCFFFF","660066","FF8080","0066CC","CCCCFF","000080","FF00FF","FFFF00","00FFFF","800080","800000","008080","0000FF","00CCFF","CCFFFF","CCFFCC","FFFF99","99CCFF","FF99CC","CC99FF","FFCC99","3366FF","33CCCC","99CC00","FFCC00","FF9900","FF6600","666699","969696","003366","339966","003300","333300","993300","993366","333399","333333"];
+function xlXml(bytes){if(!bytes)return null;try{return new DOMParser().parseFromString(new TextDecoder().decode(bytes),"text/xml")}catch(e){return null}}
+function xlKids(el,name){return el?[...el.children].filter(c=>c.localName===name):[]}
+function xlKid(el,name){return xlKids(el,name)[0]||null}
+function xlFind(root,name){return root?[...root.getElementsByTagName("*")].filter(c=>c.localName===name):[]}
+function xlAttr(el,name){if(!el)return null;const v=el.getAttribute(name);if(v!=null)return v;
+const a=[...el.attributes].find(x=>x.localName===name);return a?a.value:null}
+function xlTheme(f){const doc=xlXml(f["xl/theme/theme1.xml"]);const scheme=doc?xlFind(doc,"clrScheme")[0]:null;
+const order=["lt1","dk1","lt2","dk2","accent1","accent2","accent3","accent4","accent5","accent6","hlink","folHlink"];
+return order.map(n=>{const e=scheme?xlKid(scheme,n):null;const c=e?e.children[0]:null;
+const v=c?(xlAttr(c,"lastClr")||xlAttr(c,"val")):null;return v?v.slice(-6).toUpperCase():"000000"})}
+function xlColor(el,theme){if(!el)return null;const rgb=xlAttr(el,"rgb"),idx=xlAttr(el,"indexed"),th=xlAttr(el,"theme");
+let hex=null;
+if(rgb&&/^[0-9A-Fa-f]{6,8}$/.test(rgb))hex=rgb.slice(-6).toUpperCase();
+else if(th!=null&&theme[+th])hex=theme[+th];
+else if(idx!=null&&XL_INDEXED[+idx])hex=XL_INDEXED[+idx];
+if(!hex)return null;
+const tint=parseFloat(xlAttr(el,"tint")||"0");
+if(tint){const c=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+const adj=c.map(v=>Math.round(tint>0?v+(255-v)*tint:v*(1+tint)));
+hex=adj.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,"0")).join("").toUpperCase()}
+const alphaByte=rgb&&rgb.length===8?parseInt(rgb.slice(0,2),16):255;
+const alpha=alphaByte===0?1:alphaByte/255;/* alpha 00 di OOXML = opaque (generator lama) */
+return alpha<1?"rgba("+[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)).join(",")+","+alpha.toFixed(2)+")":"#"+hex}
+function xlStyles(f,theme){const doc=xlXml(f["xl/styles.xml"]);
+const out={fonts:[],fills:[],borders:[],xfs:[],numFmts:{},dxfs:[]};
+if(!doc)return out;
+for(const nf of xlFind(doc,"numFmt"))out.numFmts[xlAttr(nf,"numFmtId")]=xlAttr(nf,"formatCode")||"";
+const fontsEl=xlFind(doc,"fonts")[0];
+for(const fo of xlKids(fontsEl,"font")){const sz=xlKid(fo,"sz"),nm=xlKid(fo,"name"),col=xlKid(fo,"color");
+out.fonts.push({name:nm?xlAttr(nm,"val"):null,size:sz?parseFloat(xlAttr(sz,"val")):null,
+b:!!xlKid(fo,"b"),i:!!xlKid(fo,"i"),u:!!xlKid(fo,"u"),strike:!!xlKid(fo,"strike"),
+color:xlColor(col,theme),vert:xlKid(fo,"vertAlign")?xlAttr(xlKid(fo,"vertAlign"),"val"):null})}
+const fillsEl=xlFind(doc,"fills")[0];
+for(const fi of xlKids(fillsEl,"fill")){const pat=xlKid(fi,"patternFill");
+out.fills.push(pat?{type:xlAttr(pat,"patternType")||"none",
+fg:xlColor(xlKid(pat,"fgColor"),theme),bg:xlColor(xlKid(pat,"bgColor"),theme)}:{type:"none"})}
+const bordersEl=xlFind(doc,"borders")[0];
+const side=el=>el?{style:xlAttr(el,"style"),color:xlColor(xlKid(el,"color"),theme)}:null;
+for(const bo of xlKids(bordersEl,"border"))out.borders.push({left:side(xlKid(bo,"left")),
+right:side(xlKid(bo,"right")),top:side(xlKid(bo,"top")),bottom:side(xlKid(bo,"bottom")),
+diagonal:side(xlKid(bo,"diagonal"))});
+const parseXf=xf=>({numFmtId:+(xlAttr(xf,"numFmtId")||0),fontId:+(xlAttr(xf,"fontId")||0),
+fillId:+(xlAttr(xf,"fillId")||0),borderId:+(xlAttr(xf,"borderId")||0),
+xfId:xlAttr(xf,"xfId")!=null?+xlAttr(xf,"xfId"):null,
+applyFont:xlAttr(xf,"applyFont"),applyFill:xlAttr(xf,"applyFill"),
+applyBorder:xlAttr(xf,"applyBorder"),applyAlignment:xlAttr(xf,"applyAlignment"),
+applyNumberFormat:xlAttr(xf,"applyNumberFormat"),
+alignment:(()=>{const a=xlKid(xf,"alignment");return a?{h:xlAttr(a,"horizontal"),
+v:xlAttr(a,"vertical"),wrap:xlAttr(a,"wrapText")==="1"||xlAttr(a,"wrapText")==="true",
+indent:+(xlAttr(a,"indent")||0),rot:+(xlAttr(a,"textRotation")||0),
+shrink:xlAttr(a,"shrinkToFit")==="1"}:null})()});
+const styleXfsEl=xlFind(doc,"cellStyleXfs")[0];
+out.styleXfs=xlKids(styleXfsEl,"xf").map(parseXf);
+const xfsEl=xlFind(doc,"cellXfs")[0];
+out.xfs=xlKids(xfsEl,"xf").map(parseXf);
+const dxfsEl=xlFind(doc,"dxfs")[0];
+for(const d of xlKids(dxfsEl,"dxf")){const fo=xlKid(d,"font"),fi=xlKid(d,"fill");
+const pat=fi?xlKid(fi,"patternFill"):null;
+out.dxfs.push({color:fo?xlColor(xlKid(fo,"color"),theme):null,
+b:fo?!!xlKid(fo,"b"):false,i:fo?!!xlKid(fo,"i"):false,
+bg:pat?xlColor(xlKid(pat,"bgColor"),theme)||xlColor(xlKid(pat,"fgColor"),theme):null})}
+return out}
+function xlResolveXf(styles,id){let xf=styles.xfs[id]||styles.xfs[0]||{fontId:0,fillId:0,borderId:0,numFmtId:0};
+const base=xf.xfId!=null&&styles.styleXfs?styles.styleXfs[xf.xfId]:null;
+if(!base)return xf;
+const pick=(key,apply)=>apply==="0"||apply==="false"?(base[key]??xf[key]):xf[key];
+return{numFmtId:pick("numFmtId",xf.applyNumberFormat),fontId:pick("fontId",xf.applyFont),
+fillId:pick("fillId",xf.applyFill),borderId:pick("borderId",xf.applyBorder),
+alignment:xf.alignment||base.alignment}}
+function xlBorderCss(side){if(!side||!side.style)return null;
+const map={hair:"1px solid",thin:"1px solid",medium:"2px solid",thick:"3px solid",
+double:"3px double",dotted:"1px dotted",dashed:"1px dashed",dashDot:"1px dashed",
+dashDotDot:"1px dashed",mediumDashed:"2px dashed",mediumDashDot:"2px dashed",
+mediumDashDotDot:"2px dashed",slantDashDot:"1px dashed"};
+return (map[side.style]||"1px solid")+" "+(side.color||"#000")}
+function xlCellCss(styles,xf){const css=[];
+const font=styles.fonts[xf.fontId]||{};
+if(font.name)css.push("font-family:'"+String(font.name).replace(/'/g,"")+"',Calibri,Arial,sans-serif");
+if(font.size)css.push("font-size:"+(font.size*96/72).toFixed(1)+"px");
+if(font.b)css.push("font-weight:700");if(font.i)css.push("font-style:italic");
+const deco=[font.u?"underline":"",font.strike?"line-through":""].filter(Boolean).join(" ");
+if(deco)css.push("text-decoration:"+deco);
+if(font.color)css.push("color:"+font.color);
+if(font.vert==="superscript")css.push("vertical-align:super;font-size:.75em");
+if(font.vert==="subscript")css.push("vertical-align:sub;font-size:.75em");
+const fill=styles.fills[xf.fillId]||{};
+if(fill.type==="solid"&&fill.fg)css.push("background:"+fill.fg);
+else if(fill.type&&fill.type!=="none"&&(fill.fg||fill.bg)){
+const a=fill.bg||"#fff",b=fill.fg||a;
+css.push("background:repeating-linear-gradient(45deg,"+b+" 0 2px,"+a+" 2px 4px)")}
+const bd=styles.borders[xf.borderId]||{};
+for(const s of["left","right","top","bottom"]){const v=xlBorderCss(bd[s]);
+if(v)css.push("border-"+s+":"+v)}
+const al=xf.alignment||{};
+if(al.h)css.push("text-align:"+({centerContinuous:"center",justify:"justify",
+distributed:"justify",fill:"left"}[al.h]||al.h));
+if(al.v)css.push("vertical-align:"+({center:"middle",distributed:"middle",
+justify:"middle"}[al.v]||al.v));
+if(al.indent)css.push("padding-left:"+(2+al.indent*8)+"px");
+return css}
+function xlFmtNum(v,xf,styles){if(v===""||v==null||isNaN(+v))return String(v??"");
+const n=+v,id=xf?xf.numFmtId:0;const code=(styles.numFmts[id]||"").split(";")[0];
+const builtin={1:"0",2:"0.00",3:"#,##0",4:"#,##0.00",9:"0%",10:"0.00%",
+11:"0.00E+00",12:"# ?/?",13:"# ??/??",14:"mm-dd-yy",15:"d-mmm-yy",16:"d-mmm",
+17:"mmm-yy",18:"h:mm AM/PM",19:"h:mm:ss AM/PM",20:"h:mm",21:"h:mm:ss",
+22:"m/d/yy h:mm",37:"#,##0",38:"#,##0",39:"#,##0.00",40:"#,##0.00",
+44:"#,##0.00",45:"mm:ss",46:"[h]:mm:ss",47:"mm:ss.0",48:"##0.0E+0",49:"@"};
+const fmt=code||builtin[id]||"";
+if(!fmt||fmt==="General"||fmt==="@")return String(n);
+const clean=fmt.replace(/"[^"]*"/g,"").replace(/\[[^\]]*\]/g,m=>/^\[[hms]/i.test(m)?m:"");
+if(/%/.test(clean)){const dec=(clean.match(/\.([0#]+)%/)||[])[1];
+return (n*100).toFixed(dec?dec.length:0)+"%"}
+if(/[ymdhs]/i.test(clean)&&/[-\/:]/.test(clean)&&!/E\+/i.test(clean)){
+const base=Date.UTC(1899,11,30)+Math.round(n*86400000);const d=new Date(base);
+const pad=x=>String(x).padStart(2,"0");
+let out=clean;
+out=out.replace(/yyyy/g,d.getUTCFullYear()).replace(/yy/g,String(d.getUTCFullYear()).slice(-2));
+out=out.replace(/mmmm/g,d.toLocaleString("id-ID",{month:"long",timeZone:"UTC"}))
+.replace(/mmm/g,d.toLocaleString("id-ID",{month:"short",timeZone:"UTC"}));
+out=out.replace(/mm/g,pad(d.getUTCMonth()+1)).replace(/(^|[^0-9])m(?=[-\/])/g,"$1"+(d.getUTCMonth()+1));
+out=out.replace(/dd/g,pad(d.getUTCDate())).replace(/(^|[^0-9])d(?=[-\/ ])/g,"$1"+d.getUTCDate());
+out=out.replace(/hh/g,pad(d.getUTCHours())).replace(/ss/g,pad(d.getUTCSeconds()));
+out=out.replace(/:mm/g,":"+pad(d.getUTCMinutes()));
+return out.replace(/AM\/PM/gi,d.getUTCHours()<12?"AM":"PM")}
+const decMatch=clean.match(/\.([0#]+)/);const dec=decMatch?decMatch[1].length:0;
+const grouping=clean.includes("#,##0")||clean.includes("#,###");
+let out=n.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec,
+useGrouping:grouping});
+const cur=(fmt.match(/"([^"]+)"/)||[])[1];
+if(cur&&/[$€£¥]|Rp/.test(cur))out=cur+out;
+return out}
+function xlRichHtml(el,theme){let html="",text="";
+for(const node of el.children){if(node.localName==="t"){html+=esc(node.textContent);text+=node.textContent}
+else if(node.localName==="r"){const rPr=xlKid(node,"rPr");const t=xlKid(node,"t");
+const val=t?t.textContent:"";text+=val;const css=[];
+if(rPr){if(xlKid(rPr,"b"))css.push("font-weight:700");if(xlKid(rPr,"i"))css.push("font-style:italic");
+if(xlKid(rPr,"u"))css.push("text-decoration:underline");
+const sz=xlKid(rPr,"sz");if(sz)css.push("font-size:"+(parseFloat(xlAttr(sz,"val"))*96/72).toFixed(1)+"px");
+const col=xlColor(xlKid(rPr,"color"),theme);if(col)css.push("color:"+col);
+const nm=xlKid(rPr,"rFont");if(nm)css.push("font-family:'"+String(xlAttr(nm,"val")).replace(/'/g,"")+"',Calibri,Arial,sans-serif")}
+html+=css.length?'<span style="'+css.join(";")+'">'+esc(val)+"</span>":esc(val)}
+else if(node.localName==="br"){html+="<br>";text+="\n"}}
+return{html,text}}
+function xlRef(ref){const m=/^([A-Z]+)(\d+)$/.exec(ref||"");if(!m)return null;
+let c=0;for(const ch of m[1])c=c*26+(ch.charCodeAt(0)-64);
+return{col:c-1,row:+m[2]-1}}
+async function parseXlsx(buf){const f=await unzip(buf);const theme=xlTheme(f);
+const styles=xlStyles(f,theme);
+let shared=[];
+const ssDoc=xlXml(f["xl/sharedStrings.xml"]);
+if(ssDoc)shared=xlKids(ssDoc.documentElement,"si").map(si=>xlRichHtml(si,theme));
+/* nama sheet + urutan asli dari workbook */
+let sheetList=[];
+const wbDoc=xlXml(f["xl/workbook.xml"]);const relDoc=xlXml(f["xl/_rels/workbook.xml.rels"]);
+const rels={};if(relDoc)for(const r of xlFind(relDoc,"Relationship"))
+rels[xlAttr(r,"Id")]=(xlAttr(r,"Target")||"").replace(/^\//,"").replace(/^xl\//,"");
+if(wbDoc)for(const sh of xlFind(wbDoc,"sheet")){const rid=sh.getAttribute("r:id")||
+[...sh.attributes].find(a=>a.localName==="id")?.value;
+let target=rels[rid]||"";if(target&&!target.startsWith("xl/"))target="xl/"+target;
+sheetList.push({name:xlAttr(sh,"name")||"Sheet",path:target,
+state:xlAttr(sh,"state")})}
+sheetList=sheetList.filter(s=>s.path&&f[s.path]);
+if(!sheetList.length)sheetList=Object.keys(f).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n))
+.sort((a,b)=>(+a.match(/\d+/)[0])-(+b.match(/\d+/)[0]))
+.map((n,i)=>({name:"Sheet "+(i+1),path:n}));
+if(!sheetList.length)throw new Error("Sheet tidak ditemukan");
+return sheetList.map(sheet=>{const doc=xlXml(f[sheet.path]);
+const root=doc?doc.documentElement:null;
+const fmtPr=xlFind(root,"sheetFormatPr")[0];
+const defColW=parseFloat(xlAttr(fmtPr,"defaultColWidth")||"8.43");
+const defRowH=parseFloat(xlAttr(fmtPr,"defaultRowHeight")||"15");
+const view=xlFind(root,"sheetView")[0];
+const grid=!view||xlAttr(view,"showGridLines")!=="0";
+const cols={};let maxCol=0,maxRow=0;
+for(const c of xlFind(root,"col")){const min=+xlAttr(c,"min")-1,max=+xlAttr(c,"max")-1;
+for(let i=min;i<=Math.min(max,255);i++)cols[i]={width:parseFloat(xlAttr(c,"width")||defColW),
+hidden:xlAttr(c,"hidden")==="1",style:xlAttr(c,"style")!=null?+xlAttr(c,"style"):null};
+maxCol=Math.max(maxCol,Math.min(max,255))}
+const merges=[];const covered=new Set();const mergeMap={};
+for(const m of xlFind(root,"mergeCell")){const ref=xlAttr(m,"ref")||"";
+const[a,b]=ref.split(":");const A=xlRef(a),B=xlRef(b||a);if(!A||!B)continue;
+merges.push({r1:A.row,c1:A.col,r2:B.row,c2:B.col});
+mergeMap[A.row+","+A.col]={rowspan:B.row-A.row+1,colspan:B.col-A.col+1,r2:B.row,c2:B.col};
+for(let r=A.row;r<=B.row;r++)for(let c=A.col;c<=B.col;c++)
+if(r!==A.row||c!==A.col)covered.add(r+","+c);
+maxRow=Math.max(maxRow,B.row);maxCol=Math.max(maxCol,B.col)}
+const dim=xlFind(root,"dimension")[0];
+if(dim){const parts=(xlAttr(dim,"ref")||"").split(":");const B=xlRef(parts[parts.length-1]);
+if(B){maxRow=Math.max(maxRow,B.row);maxCol=Math.max(maxCol,B.col)}}
+const rowMeta={};const cellMap={};
+for(const row of xlFind(root,"row")){const ri=(+xlAttr(row,"r")||1)-1;
+rowMeta[ri]={ht:xlAttr(row,"ht")!=null?parseFloat(xlAttr(row,"ht")):null,
+custom:xlAttr(row,"customHeight")==="1",hidden:xlAttr(row,"hidden")==="1",
+style:xlAttr(row,"s")!=null?+xlAttr(row,"s"):null};
+maxRow=Math.max(maxRow,ri);
+for(const c of xlKids(row,"c")){const pos=xlRef(xlAttr(c,"r"))||{row:ri,col:Object.keys(cellMap).length};
+const t=xlAttr(c,"t");const vEl=xlKid(c,"v");const isEl=xlKid(c,"is");
+let text="",html=null,raw=vEl?vEl.textContent:"";
+const styleId=xlAttr(c,"s")!=null?+xlAttr(c,"s"):(rowMeta[ri].style??(cols[pos.col]?.style??0));
+const xf=xlResolveXf(styles,styleId);
+if(t==="s"){const si=shared[+raw];text=si?si.text:raw;html=si?si.html:null}
+else if(t==="inlineStr"&&isEl){const r=xlRichHtml(isEl,theme);text=r.text;html=r.html}
+else if(t==="str"){text=raw}
+else if(t==="b"){text=raw==="1"?"TRUE":"FALSE"}
+else if(t==="e"){text=raw}
+else if(raw!==""){text=xlFmtNum(raw,xf,styles)}
+cellMap[pos.row+","+pos.col]={text,html,raw,t,xf,styleId};
+maxRow=Math.max(maxRow,pos.row);maxCol=Math.max(maxCol,pos.col)}}
+maxRow=Math.min(maxRow,1999);maxCol=Math.min(maxCol,127);
+/* conditional formatting sederhana: cellIs + containsText */
+const cfStyles={};
+for(const cf of xlFind(root,"conditionalFormatting")){const sqref=xlAttr(cf,"sqref")||"";
+const ranges=sqref.split(/\s+/).map(r=>{const[a,b]=r.split(":");const A=xlRef(a),B=xlRef(b||a);
+return A&&B?{r1:A.row,c1:A.col,r2:B.row,c2:B.col}:null}).filter(Boolean);
+for(const rule of xlKids(cf,"cfRule")){const dxf=styles.dxfs[+xlAttr(rule,"dxfId")];
+if(!dxf)continue;const type=xlAttr(rule,"type"),op=xlAttr(rule,"operator");
+const formulas=xlKids(rule,"formula").map(x=>x.textContent);
+const txt=xlAttr(rule,"text")||"";
+for(const rg of ranges)for(let r=rg.r1;r<=Math.min(rg.r2,maxRow);r++)
+for(let c=rg.c1;c<=Math.min(rg.c2,maxCol);c++){const cell=cellMap[r+","+c];
+if(!cell)continue;let hit=false;const num=parseFloat(cell.raw);
+if(type==="cellIs"&&formulas.length){const a=parseFloat(formulas[0]),b=parseFloat(formulas[1]);
+hit={equal:num===a,notEqual:num!==a,greaterThan:num>a,lessThan:num<a,
+greaterThanOrEqual:num>=a,lessThanOrEqual:num<=a,
+between:num>=a&&num<=b,notBetween:num<a||num>b}[op]||false}
+else if(type==="containsText"&&txt)hit=cell.text.toLowerCase().includes(txt.toLowerCase());
+else if(type==="expression"&&formulas.length){
+const fm=formulas[0].replace(/\$?[A-Z]+\$?\d+/g,String(isNaN(num)?0:num));
+if(/^[\d\s.+\-*/()><=!&|]+$/.test(fm)){try{hit=!!Function("return("+fm.replace(/<>/g,"!=").replace(/(?<![<>=!])=(?!=)/g,"==")+")")()}catch(e){}}}
+if(hit)cfStyles[r+","+c]=dxf}}}
+const colPx=i=>{const c=cols[i];if(c&&c.hidden)return 0;
+const w=c&&c.width!=null?c.width:defColW;return Math.max(0,Math.round(w*7+5))};
+let totalW=0;for(let c=0;c<=maxCol;c++)totalW+=colPx(c);
+let html='<div class="tblWrap"><table class="xlsx'+(grid?" grid":"")+'" style="width:'+totalW+'px"><colgroup>';
+for(let c=0;c<=maxCol;c++)html+='<col style="width:'+colPx(c)+'px">';
+html+="</colgroup>";
+const textLines=[];
+for(let r=0;r<=maxRow;r++){const rm=rowMeta[r]||{};
+if(rm.hidden){textLines.push("");continue}
+const hPx=rm.ht!=null?Math.round(rm.ht*96/72):Math.round(defRowH*96/72);
+html+='<tr style="height:'+hPx+'px">';
+const line=[];
+for(let c=0;c<=maxCol;c++){if(covered.has(r+","+c)){line.push("");continue}
+const cell=cellMap[r+","+c];const merge=mergeMap[r+","+c];
+const xf=cell?cell.xf:xlResolveXf(styles,rm.style??(cols[c]?.style??0));
+let css=xlCellCss(styles,xf);
+if(merge){const bd={};const sides={top:[],bottom:[],left:[],right:[]};
+for(let cc=c;cc<=merge.c2;cc++){sides.top.push(cellMap[r+","+cc]);
+sides.bottom.push(cellMap[merge.r2+","+cc])}
+for(let rr=r;rr<=merge.r2;rr++){sides.left.push(cellMap[rr+","+c]);
+sides.right.push(cellMap[rr+","+merge.c2])}
+css=css.filter(x=>!x.startsWith("border-"));
+for(const sName of["top","bottom","left","right"]){
+for(const cc of sides[sName]){if(!cc)continue;
+const b=(styles.borders[cc.xf.borderId]||{})[sName];
+const v=xlBorderCss(b);if(v){css.push("border-"+sName+":"+v);break}}}}
+const cf=cfStyles[r+","+c];
+if(cf){if(cf.bg)css.push("background:"+cf.bg);if(cf.color)css.push("color:"+cf.color);
+if(cf.b)css.push("font-weight:700");if(cf.i)css.push("font-style:italic")}
+const al=xf.alignment||{};
+if(!al.h&&cell){if(cell.t==="b"||cell.t==="e")css.push("text-align:center");
+else if(cell.raw!==""&&cell.t!=="s"&&cell.t!=="str"&&cell.t!=="inlineStr")
+css.push("text-align:right")}
+const rot=al.rot||0;let inner=cell?(cell.html??esc(cell.text).replace(/\n/g,"<br>")):"";
+if(rot===255)inner='<span style="writing-mode:vertical-rl">'+inner+"</span>";
+else if(rot)inner='<span style="display:inline-block;transform:rotate('+(-rot)+'deg)">'+inner+"</span>";
+const colRef=(()=>{let n=c+1,o="";while(n>0){o=String.fromCharCode(65+(n-1)%26)+o;n=Math.floor((n-1)/26)}return o+(r+1)})();
+html+="<td data-ref=\""+colRef+"\""+(merge?' colspan="'+merge.colspan+'" rowspan="'+merge.rowspan+'"':"")
++(al.wrap?' class="wrap"':"")
++(css.length?' style="'+esc(css.join(";"))+'"':"")+">"+inner+"</td>";
+line.push(cell?cell.text:"")}
+html+="</tr>";textLines.push(line.join("\t").replace(/\t+$/,""))}
+html+="</table></div>";
+return{title:sheet.name,html,text:textLines.join("\n"),sheetPath:sheet.path}}) }
+async function parseEpub(buf){const f=await unzip(buf);
+const cont=xmlText(f["META-INF/container.xml"]||new Uint8Array());
+const opfPath=(cont.match(/full-path="([^"]+)"/)||[])[1]||"content.opf";
+const opf=xmlText(f[opfPath]||new Uint8Array());const base=opfPath.includes("/")?opfPath.slice(0,opfPath.lastIndexOf("/")+1):"";
+const items={};for(const m of opf.matchAll(/<item[^>]+id="([^"]+)"[^>]+href="([^"]+)"/g))items[m[1]]=m[2];
+const spine=[...opf.matchAll(/<itemref[^>]+idref="([^"]+)"/g)].map(m=>items[m[1]]).filter(Boolean);
+const names=spine.length?spine.map(h=>base+decodeURIComponent(h)):Object.keys(f).filter(n=>/\.x?html?$/.test(n));
+const pages=[];for(const n of names){if(!f[n])continue;const x=xmlText(f[n]);
+const body=(x.match(/<body[\s\S]*?<\/body>/i)||[x])[0];
+const clean=body.replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<style[\s\S]*?<\/style>/gi,"")
+.replace(/<img[^>]*>/gi,"").replace(/<a [^>]*>/gi,"").replace(/<\/a>/gi,"");
+const text=stripTags(clean);if(text)pages.push({title:"Bab "+(pages.length+1),html:clean,text})}
+return pages.length?pages:chunkPages(["(EPUB kosong)"],1)}
+function parseRtf(t){return t.replace(/\\par[d]?\b/g,"\n").replace(/\\'([0-9a-f]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16)))
+.replace(/\\u(-?\d+)\??/g,(m,n)=>String.fromCharCode(+n<0?+n+65536:+n))
+.replace(/\{\\\*[^}]*\}/g,"").replace(/\\[a-z]+-?\d* ?/gi,"").replace(/[{}]/g,"")}
+function parseCsv(t){const rows=t.split(/\r?\n/).filter(r=>r.trim()).map(r=>{
+const out=[];let cur="",q=false;for(let i=0;i<r.length;i++){const c=r[i];
+if(q){if(c==='"'&&r[i+1]==='"'){cur+='"';i++}else if(c==='"')q=false;else cur+=c}
+else if(c==='"')q=true;else if(c===","||c===";"){out.push(cur);cur=""}else cur+=c}out.push(cur);return out});
+const pages=[];for(let i=0;i<rows.length;i+=40){const part=rows.slice(i,i+40);
+pages.push({title:"Baris "+(i+1)+"–"+(i+part.length),
+html:"<div class=\"tblWrap\"><table>"+part.map(r=>"<tr>"+r.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr>").join("")+"</table></div>",
+text:part.map(r=>r.join("\t")).join("\n")})}return pages.length?pages:chunkPages(["(CSV kosong)"],1)}
+/* ---------- PDF: render layout (posisi teks, garis, kotak, gambar) ---------- */
+function pdfString(s){return s.replace(/\\([nrtbf()\\])/g,(m,c)=>({n:"\n",r:"",t:" ",b:"",f:"","(":"(",")":")","\\":"\\"}[c]))
+.replace(/\\([0-7]{1,3})/g,(m,o)=>String.fromCharCode(parseInt(o,8)))}
+function pdfTextFromContent(c){let out="";
+const re=/\((?:\\.|[^\\()])*\)\s*(?:Tj|'|")|\[(?:[^\]])*\]\s*TJ|<([0-9A-Fa-f\s]+)>\s*Tj|\b(Td|TD|T\*|ET)\b/g;
+let m;while((m=re.exec(c))){const tok=m[0];
+if(m[2]){out+="\n";continue}
+if(m[1]){const hex=m[1].replace(/\s/g,"");let s="";
+for(let i=0;i+1<hex.length;i+=2)s+=String.fromCharCode(parseInt(hex.substr(i,2),16));
+out+=s.replace(/\0/g,"");continue}
+if(tok.startsWith("[")){for(const sm of tok.matchAll(/\((?:\\.|[^\\()])*\)/g))out+=pdfString(sm[0].slice(1,-1));out+=" "}
+else out+=pdfString(tok.slice(1,tok.lastIndexOf(")")))+" "}
+return out.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim()}
+async function pdfInflate(data){try{return await inflate(data,"deflate")}
+catch(e){return await inflate(data,"deflate-raw")}}
+function pdfObjects(u,raw){const objs={};
+const re=/(\d+)\s+(\d+)\s+obj\b/g;let m;
+while((m=re.exec(raw))){const id=+m[1];const start=re.lastIndex;
+const end=raw.indexOf("endobj",start);if(end<0)break;
+let dict=raw.slice(start,end);let stream=null;
+const sIdx=dict.indexOf("stream");
+if(sIdx>=0){let ds=start+sIdx+6;
+if(raw[ds]==="\r")ds++;if(raw[ds]==="\n")ds++;
+let de=raw.indexOf("endstream",ds);
+if(de>ds){let e2=de;while(e2>ds&&(u[e2-1]===10||u[e2-1]===13))e2--;
+stream=u.subarray(ds,e2)}
+dict=dict.slice(0,sIdx)}
+objs[id]={dict,stream}}
+return objs}
+async function pdfExpandObjStm(objs){for(const id of Object.keys(objs)){
+const o=objs[id];if(!/\/ObjStm/.test(o.dict)||!o.stream)continue;
+try{const data=await pdfInflate(o.stream);
+const txt=new TextDecoder("latin1").decode(data);
+const first=+((o.dict.match(/\/First\s+(\d+)/)||[])[1]||0);
+const header=txt.slice(0,first).trim().split(/\s+/).map(Number);
+for(let i=0;i+1<header.length;i+=2){const oid=header[i],off=header[i+1];
+const next=i+3<header.length?header[i+3]:txt.length-first;
+if(!objs[oid])objs[oid]={dict:txt.slice(first+off,first+next),stream:null}}
+}catch(e){}}}
+function pdfRef(dict,key){const m=new RegExp("/"+key+"\\s+(\\d+)\\s+\\d+\\s+R").exec(dict||"");
+return m?+m[1]:null}
+function pdfNumArray(dict,key){const m=new RegExp("/"+key+"\\s*\\[([^\\]]+)\\]").exec(dict||"");
+return m?m[1].trim().split(/\s+/).map(Number):null}
+function pdfName(dict,key){const m=new RegExp("/"+key+"\\s*/([A-Za-z0-9_\\-\\+\\.]+)").exec(dict||"");
+return m?m[1]:null}
+function pdfDictSection(dict,key){const idx=(dict||"").indexOf("/"+key);
+if(idx<0)return"";
+const rest=dict.slice(idx);
+const ref=/^\/\w+\s+(\d+)\s+\d+\s+R/.exec(rest);
+if(ref)return{ref:+ref[1]};
+const start=rest.indexOf("<<");if(start<0)return"";
+let depth=0;
+for(let i=start;i<rest.length-1;i++){
+if(rest.slice(i,i+2)==="<<"){depth++;i++}
+else if(rest.slice(i,i+2)===">>"){depth--;i++;if(depth===0)return rest.slice(start,i+1)}}
+return rest.slice(start)}
+function pdfResolveSection(objs,dict,key){const sec=pdfDictSection(dict,key);
+if(sec&&typeof sec==="object")return objs[sec.ref]?objs[sec.ref].dict:"";
+return sec||""}
+function pdfToUnicode(objs,fontDict){const map={};
+const ref=pdfRef(fontDict,"ToUnicode");
+if(!ref||!objs[ref]||!objs[ref].stream)return map;
+return pdfInflate(objs[ref].stream).then(data=>{
+const txt=new TextDecoder("latin1").decode(data);
+const hexToStr=h=>{let s="";for(let i=0;i+1<h.length;i+=2)
+s+=String.fromCharCode(parseInt(h.substr(i,2),16));return s.replace(/\0/g,"")};
+for(const m of txt.matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)){
+if(m[1].length<=4)map[parseInt(m[1],16)]=hexToStr(m[2])}
+for(const m of txt.matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)){
+const a=parseInt(m[1],16),b=parseInt(m[2],16),c=parseInt(m[3],16);
+if(b-a<500)for(let i=a;i<=b;i++)map[i]=String.fromCharCode(c+(i-a))}
+return map}).catch(()=>map)}
+function pdfDecodeText(bytes,font){let out="";
+const cmap=font?font.cmap:{};
+const twoByte=font&&/Type0|CIDFont/.test(font.subtype||"");
+if(twoByte){for(let i=0;i+1<bytes.length;i+=2){
+const code=(bytes[i]<<8)|bytes[i+1];
+out+=cmap[code]??(code<128?String.fromCharCode(code):"")}}
+else{for(const b of bytes)out+=cmap[b]??String.fromCharCode(b)}
+return out}
+function pdfLiteralBytes(s){const str=pdfString(s);const bytes=[];
+for(let i=0;i<str.length;i++)bytes.push(str.charCodeAt(i)&255);
+return bytes}
+function pdfHexBytes(h){h=h.replace(/\s/g,"");if(h.length%2)h+="0";const bytes=[];
+for(let i=0;i+1<h.length;i+=2)bytes.push(parseInt(h.substr(i,2),16));
+return bytes}
+async function pdfImageUrl(obj){if(!obj||!obj.stream)return null;
+const filter=pdfName(obj.dict,"Filter")||"";
+const w=+((obj.dict.match(/\/Width\s+(\d+)/)||[])[1]||0);
+const h=+((obj.dict.match(/\/Height\s+(\d+)/)||[])[1]||0);
+if(/DCTDecode/.test(filter)){
+let bin="";for(let i=0;i<obj.stream.length;i+=32768)
+bin+=String.fromCharCode.apply(null,obj.stream.subarray(i,i+32768));
+return"data:image/jpeg;base64,"+btoa(bin)}
+if(/FlateDecode/.test(filter)&&w&&h&&w*h<20000000){
+try{let data=await pdfInflate(obj.stream);
+const cs=pdfName(obj.dict,"ColorSpace")||"DeviceRGB";
+const comps=cs==="DeviceGray"?1:cs==="DeviceCMYK"?4:3;
+const bpc=+((obj.dict.match(/\/BitsPerComponent\s+(\d+)/)||[])[1]||8);
+if(bpc!==8)return null;
+const predictor=+((obj.dict.match(/\/Predictor\s+(\d+)/)||[])[1]||1);
+const rowBytes=w*comps;
+if(predictor>=10){const out=new Uint8Array(rowBytes*h);let prev=new Uint8Array(rowBytes);
+let pos=0;
+for(let y=0;y<h;y++){const ft=data[pos++];const row=data.subarray(pos,pos+rowBytes);pos+=rowBytes;
+const cur=new Uint8Array(rowBytes);
+for(let i=0;i<rowBytes;i++){const a=i>=comps?cur[i-comps]:0,b=prev[i],
+c=i>=comps?prev[i-comps]:0;let v=row[i];
+if(ft===1)v=(v+a)&255;else if(ft===2)v=(v+b)&255;
+else if(ft===3)v=(v+Math.floor((a+b)/2))&255;
+else if(ft===4){const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);
+v=(v+(pa<=pb&&pa<=pc?a:pb<=pc?b:c))&255}
+cur[i]=v}
+out.set(cur,y*rowBytes);prev=cur}
+data=out}
+const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+const ctx=canvas.getContext("2d");const img=ctx.createImageData(w,h);
+for(let i=0;i<w*h;i++){const s=i*comps,d=i*4;
+if(comps===1){img.data[d]=img.data[d+1]=img.data[d+2]=data[s]}
+else if(comps===4){const[c,m,y,k]=[data[s],data[s+1],data[s+2],data[s+3]];
+img.data[d]=255-Math.min(255,c+k);img.data[d+1]=255-Math.min(255,m+k);
+img.data[d+2]=255-Math.min(255,y+k)}
+else{img.data[d]=data[s];img.data[d+1]=data[s+1];img.data[d+2]=data[s+2]}
+img.data[d+3]=255}
+ctx.putImageData(img,0,0);return canvas.toDataURL("image/png")}catch(e){return null}}
+return null}
+const matMul=(a,b)=>[a[0]*b[0]+a[1]*b[2],a[0]*b[1]+a[1]*b[3],
+a[2]*b[0]+a[3]*b[2],a[2]*b[1]+a[3]*b[3],
+a[4]*b[0]+a[5]*b[2]+b[4],a[4]*b[1]+a[5]*b[3]+b[5]];
+const matPoint=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+async function parsePdf(buf){const u=new Uint8Array(buf);
+const raw=new TextDecoder("latin1").decode(u);
+if(/\/Encrypt\b/.test(raw))throw new Error("PDF terkunci password, belum bisa dibuka bos.");
+const objs=pdfObjects(u,raw);await pdfExpandObjStm(objs);
+let catalog=null;
+for(const id of Object.keys(objs))if(/\/Type\s*\/Catalog/.test(objs[id].dict)){catalog=objs[id];break}
+const pagesRef=catalog?pdfRef(catalog.dict,"Pages"):null;
+const pageList=[];
+function walkPages(id,inherited,guard){if(!id||!objs[id]||guard>20)return;
+const dict=objs[id].dict;
+const inh={mediaBox:pdfNumArray(dict,"MediaBox")||inherited.mediaBox,
+cropBox:pdfNumArray(dict,"CropBox")||inherited.cropBox,
+resources:pdfDictSection(dict,"Resources")?dict:inherited.resources,
+rotate:+((dict.match(/\/Rotate\s+(-?\d+)/)||[])[1]||inherited.rotate||0)};
+if(/\/Type\s*\/Page(?![a-z])/.test(dict)||!/\/Kids/.test(dict)){
+pageList.push({id,dict,...inh});return}
+const kids=(dict.match(/\/Kids\s*\[([^\]]+)\]/)||[])[1]||"";
+for(const m of kids.matchAll(/(\d+)\s+\d+\s+R/g))walkPages(+m[1],inh,guard+1)}
+if(pagesRef)walkPages(pagesRef,{},0);
+if(!pageList.length){
+for(const id of Object.keys(objs))
+if(/\/Type\s*\/Page(?![a-z])/.test(objs[id].dict))
+pageList.push({id:+id,dict:objs[id].dict,mediaBox:pdfNumArray(objs[id].dict,"MediaBox"),
+resources:objs[id].dict,rotate:0})}
+if(!pageList.length)return parsePdfTextFallback(u,raw);
+const pages=[];
+for(const page of pageList.slice(0,200)){
+const box=page.cropBox||page.mediaBox||[0,0,595,842];
+const pw=box[2]-box[0],ph=box[3]-box[1];
+const scale=96/72;
+const resDict=pdfResolveSection(objs,page.resources||page.dict,"Resources")||page.dict;
+const fontSec=pdfResolveSection(objs,resDict,"Font");
+const fonts={};
+for(const m of fontSec.matchAll(/\/([A-Za-z0-9_\-\+\.]+)\s+(\d+)\s+\d+\s+R/g)){
+const fd=objs[+m[2]]?objs[+m[2]].dict:"";
+fonts[m[1]]={base:pdfName(fd,"BaseFont")||"",subtype:pdfName(fd,"Subtype")||"",
+cmap:await pdfToUnicode(objs,fd)}}
+const xoSec=pdfResolveSection(objs,resDict,"XObject");
+const xobjects={};
+for(const m of xoSec.matchAll(/\/([A-Za-z0-9_\-\+\.]+)\s+(\d+)\s+\d+\s+R/g))
+xobjects[m[1]]=+m[2];
+let contentIds=[];
+const contentsRef=pdfRef(page.dict,"Contents");
+const contentsArr=(page.dict.match(/\/Contents\s*\[([^\]]+)\]/)||[])[1];
+if(contentsArr)contentIds=[...contentsArr.matchAll(/(\d+)\s+\d+\s+R/g)].map(m=>+m[1]);
+else if(contentsRef)contentIds=[contentsRef];
+let content="";
+for(const cid of contentIds){const o=objs[cid];if(!o||!o.stream)continue;
+try{const data=/FlateDecode/.test(o.dict)?await pdfInflate(o.stream):o.stream;
+content+=new TextDecoder("latin1").decode(data)+"\n"}catch(e){}}
+const rendered=await pdfRenderContent(content,{objs,fonts,xobjects,box,pw,ph,scale,depth:0});
+const rot=((page.rotate%360)+360)%360;
+const dispW=Math.round((rot===90||rot===270?ph:pw)*scale);
+const dispH=Math.round((rot===90||rot===270?pw:ph)*scale);
+pages.push({title:"Halaman "+(pages.length+1),
+html:'<div class="docPage pdfPage" style="width:'+dispW+'px;height:'+dispH
++'px;padding:0;overflow:hidden;background:#fff">'
++'<div style="position:absolute;left:0;top:0;width:'+Math.round(pw*scale)
++'px;height:'+Math.round(ph*scale)+'px;transform-origin:top left'
++(rot?";transform:rotate("+rot+"deg)"+(rot===90?";left:"+dispW+"px":rot===180?";left:"+dispW+"px;top:"+dispH+"px":";top:"+dispH+"px"):"")
++'">'+rendered.html+"</div></div>",
+text:rendered.text||"(halaman gambar)"})}
+return pages.length?pages:parsePdfTextFallback(u,raw)}
+async function pdfRenderContent(content,ctx){
+const{objs,fonts,xobjects,box,pw,ph,scale}=ctx;
+let html="",text="";
+let svgPaths="";
+let ctm=[1,0,0,1,-box[0],-box[1]];
+let fillColor="#000",strokeColor="#000",lineWidth=1;
+const stack=[];
+let path=[];
+let fontName=null,fontSize=12,charSpace=0,wordSpace=0,hScale=100,leading=0,rise=0;
+let tm=[1,0,0,1,0,0],tlm=[1,0,0,1,0,0];
+const tokens=[];
+const tokenRe=/\[(?:[^\]])*\]|\((?:\\.|[^\\()])*\)|<([0-9A-Fa-f\s]*)>|\/[A-Za-z0-9_\-\+\.]+|-?\d*\.?\d+|[A-Za-z'"\*]+/g;
+let tmMatch;
+while((tmMatch=tokenRe.exec(content)))tokens.push(tmMatch[0]);
+let operands=[];
+const num=v=>parseFloat(v);
+const colorCss=(r,g,b)=>"rgb("+Math.round(r*255)+","+Math.round(g*255)+","+Math.round(b*255)+")";
+function showText(str){if(!str)return;text+=str;
+const m=matMul(tm,ctm);const[x,y]=matPoint(m,0,rise);
+const angle=Math.atan2(m[1],m[0])*180/Math.PI;
+const fs=fontSize*Math.hypot(m[2],m[3])*scale;
+const font=fonts[fontName]||{};
+const bold=/bold|black|heavy/i.test(font.base||"");
+const italic=/italic|oblique/i.test(font.base||"");
+const family=/times|serif|roman|georgia/i.test(font.base||"")?"'Times New Roman',serif"
+:/courier|mono/i.test(font.base||"")?"'Courier New',monospace":"Arial,Helvetica,sans-serif";
+html+='<span style="position:absolute;left:'+(x*scale).toFixed(1)+'px;top:'
++((ph-(y-box[1]))*scale-fs*0.85).toFixed(1)+'px;font-size:'+fs.toFixed(1)
++'px;line-height:1;white-space:pre;color:'+fillColor+";font-family:"+family
++(bold?";font-weight:700":"")+(italic?";font-style:italic":"")
++(charSpace?";letter-spacing:"+(charSpace*scale)+"px":"")
++(hScale!==100?";transform:scaleX("+(hScale/100)+");transform-origin:left top":"")
++(angle?";transform:rotate("+(-angle)+"deg);transform-origin:left bottom":"")
++'">'+esc(str)+"</span>";
+const advance=str.length*fontSize*0.5*(hScale/100)+charSpace*str.length;
+tm=matMul([1,0,0,1,advance,0],tm)}
+function flushPath(mode){if(!path.length)return;
+svgPaths+='<path d="'+path.join(" ")+'" fill="'
++(mode.includes("f")||mode.includes("B")||mode.includes("b")?fillColor:"none")
++'" stroke="'+(mode.includes("S")||mode.includes("B")||mode.includes("b")||mode==="s"?strokeColor:"none")
++'" stroke-width="'+lineWidth+'"/>';
+path=[]}
+for(const tok of tokens){
+if(/^-?\d*\.?\d+$/.test(tok)||tok.startsWith("/")||tok.startsWith("(")||
+tok.startsWith("<")||tok.startsWith("[")){operands.push(tok);continue}
+const op=tok;const nums=operands.filter(o=>/^-?\d*\.?\d+$/.test(o)).map(num);
+const names=operands.filter(o=>o.startsWith("/")).map(o=>o.slice(1));
+const strs=operands.filter(o=>o.startsWith("(")||o.startsWith("<"));
+const decodeStr=s=>s.startsWith("(")?pdfDecodeText(pdfLiteralBytes(s.slice(1,-1)),fonts[fontName])
+:pdfDecodeText(pdfHexBytes(s.slice(1,-1)),fonts[fontName]);
+switch(op){
+case"q":stack.push({ctm:[...ctm],fillColor,strokeColor,lineWidth});break;
+case"Q":{const s=stack.pop();if(s){ctm=s.ctm;fillColor=s.fillColor;
+strokeColor=s.strokeColor;lineWidth=s.lineWidth}break}
+case"cm":if(nums.length>=6)ctm=matMul(nums.slice(0,6),ctm);break;
+case"rg":fillColor=colorCss(nums[0]||0,nums[1]||0,nums[2]||0);break;
+case"RG":strokeColor=colorCss(nums[0]||0,nums[1]||0,nums[2]||0);break;
+case"g":fillColor=colorCss(nums[0]||0,nums[0]||0,nums[0]||0);break;
+case"G":strokeColor=colorCss(nums[0]||0,nums[0]||0,nums[0]||0);break;
+case"k":{const[c,m,y,k]=nums;fillColor=colorCss(1-Math.min(1,c+k),1-Math.min(1,m+k),1-Math.min(1,y+k));break}
+case"K":{const[c,m,y,k]=nums;strokeColor=colorCss(1-Math.min(1,c+k),1-Math.min(1,m+k),1-Math.min(1,y+k));break}
+case"sc":case"scn":if(nums.length>=3)fillColor=colorCss(nums[0],nums[1],nums[2]);
+else if(nums.length===1)fillColor=colorCss(nums[0],nums[0],nums[0]);break;
+case"SC":case"SCN":if(nums.length>=3)strokeColor=colorCss(nums[0],nums[1],nums[2]);
+else if(nums.length===1)strokeColor=colorCss(nums[0],nums[0],nums[0]);break;
+case"w":lineWidth=nums[0]||1;break;
+case"m":{const[x,y]=matPoint(ctm,nums[0],nums[1]);path.push("M"+x.toFixed(1)+" "+y.toFixed(1));break}
+case"l":{const[x,y]=matPoint(ctm,nums[0],nums[1]);path.push("L"+x.toFixed(1)+" "+y.toFixed(1));break}
+case"c":{const p1=matPoint(ctm,nums[0],nums[1]),p2=matPoint(ctm,nums[2],nums[3]),p3=matPoint(ctm,nums[4],nums[5]);
+path.push("C"+p1[0].toFixed(1)+" "+p1[1].toFixed(1)+" "+p2[0].toFixed(1)+" "+p2[1].toFixed(1)+" "+p3[0].toFixed(1)+" "+p3[1].toFixed(1));break}
+case"v":{const p2=matPoint(ctm,nums[0],nums[1]),p3=matPoint(ctm,nums[2],nums[3]);
+path.push("Q"+p2[0].toFixed(1)+" "+p2[1].toFixed(1)+" "+p3[0].toFixed(1)+" "+p3[1].toFixed(1));break}
+case"y":{const p1=matPoint(ctm,nums[0],nums[1]),p3=matPoint(ctm,nums[2],nums[3]);
+path.push("Q"+p1[0].toFixed(1)+" "+p1[1].toFixed(1)+" "+p3[0].toFixed(1)+" "+p3[1].toFixed(1));break}
+case"h":path.push("Z");break;
+case"re":{const[x,y]=matPoint(ctm,nums[0],nums[1]);
+const[x2,y2]=matPoint(ctm,nums[0]+nums[2],nums[1]+nums[3]);
+path.push("M"+x.toFixed(1)+" "+y.toFixed(1)+" L"+x2.toFixed(1)+" "+y.toFixed(1)
++" L"+x2.toFixed(1)+" "+y2.toFixed(1)+" L"+x.toFixed(1)+" "+y2.toFixed(1)+" Z");break}
+case"S":case"s":case"f":case"f*":case"B":case"B*":case"b":case"b*":
+flushPath(op==="f*"?"f":op);break;
+case"n":path=[];break;
+case"BT":tm=[1,0,0,1,0,0];tlm=[1,0,0,1,0,0];break;
+case"ET":text+="\n";break;
+case"Tf":fontName=names[0];fontSize=nums[nums.length-1]||12;break;
+case"Tc":charSpace=nums[0]||0;break;
+case"Tw":wordSpace=nums[0]||0;break;
+case"Tz":hScale=nums[0]||100;break;
+case"TL":leading=nums[0]||0;break;
+case"Ts":rise=nums[0]||0;break;
+case"Td":case"TD":{const tx=nums[0]||0,ty=nums[1]||0;
+if(op==="TD")leading=-ty;
+tlm=matMul([1,0,0,1,tx,ty],tlm);tm=[...tlm];break}
+case"Tm":if(nums.length>=6){tm=nums.slice(0,6);tlm=[...tm]}break;
+case"T*":tlm=matMul([1,0,0,1,0,-leading],tlm);tm=[...tlm];text+="\n";break;
+case"Tj":if(strs.length)showText(decodeStr(strs[strs.length-1]));break;
+case"TJ":{const arr=operands.find(o=>o.startsWith("["));
+if(arr){let out="";
+for(const m of arr.matchAll(/\((?:\\.|[^\\()])*\)|<([0-9A-Fa-f\s]*)>|-?\d*\.?\d+/g)){
+if(m[0].startsWith("("))out+=pdfDecodeText(pdfLiteralBytes(m[0].slice(1,-1)),fonts[fontName]);
+else if(m[0].startsWith("<"))out+=pdfDecodeText(pdfHexBytes(m[0].slice(1,-1)),fonts[fontName]);
+else if(parseFloat(m[0])<-180)out+=" "}
+showText(out)}break}
+case"'":case'"':{tlm=matMul([1,0,0,1,0,-leading],tlm);tm=[...tlm];
+if(strs.length)showText(decodeStr(strs[strs.length-1]));text+="\n";break}
+case"Do":{const name=names[0];const oid=xobjects[name];
+const obj=oid?objs[oid]:null;
+if(obj){const subtype=pdfName(obj.dict,"Subtype");
+if(subtype==="Image"){const url=await pdfImageUrl(obj);
+if(url){const[x,y]=matPoint(ctm,0,0);
+const[x2,y2]=matPoint(ctm,1,1);
+html+='<img src="'+url+'" style="position:absolute;left:'
++(Math.min(x,x2)*scale).toFixed(1)+'px;top:'
++((ph-Math.max(y,y2))*scale).toFixed(1)+'px;width:'
++(Math.abs(x2-x)*scale).toFixed(1)+'px;height:'
++(Math.abs(y2-y)*scale).toFixed(1)+'px">'}} 
+else if(subtype==="Form"&&obj.stream&&ctx.depth<3){
+try{const data=/FlateDecode/.test(obj.dict)?await pdfInflate(obj.stream):obj.stream;
+const sub=await pdfRenderContent(new TextDecoder("latin1").decode(data),
+{...ctx,depth:ctx.depth+1});
+html+=sub.html;text+=sub.text}catch(e){}}}
+break}
+default:break}
+operands=[]}
+const svg=svgPaths?'<svg style="position:absolute;left:0;top:0;width:'
++Math.round(pw*scale)+'px;height:'+Math.round(ph*scale)
++'px" viewBox="0 0 '+pw+" "+ph+'" preserveAspectRatio="none"><g transform="translate(0 '
++ph+') scale(1 -1)">'+svgPaths+"</g></svg>":"";
+return{html:svg+html,text:text.replace(/[ \t]+\n/g,"\n").trim()}}
+async function parsePdfTextFallback(u,raw){
+const pageCount=(raw.match(/\/Type\s*\/Page[^s]/g)||[]).length;
+const texts=[];let idx=0;
+while(true){const s=raw.indexOf("stream",idx);if(s<0)break;
+let start=s+6;if(raw[start]==="\r")start++;if(raw[start]==="\n")start++;
+const e=raw.indexOf("endstream",start);if(e<0)break;
+const dict=raw.slice(Math.max(0,s-400),s);let data=u.subarray(start,e);
+while(data.length&&(data[data.length-1]===10||data[data.length-1]===13))data=data.subarray(0,data.length-1);
+let content=null;
+if(/FlateDecode/.test(dict)){try{content=new TextDecoder("latin1").decode(await inflate(data,"deflate"))}
+catch(err){try{content=new TextDecoder("latin1").decode(await inflate(data,"deflate-raw"))}catch(e2){}}}
+else if(/\/Length/.test(dict)&&!/Image|FontFile|ObjStm|XRef/.test(dict))content=new TextDecoder("latin1").decode(data);
+if(content&&/(Tj|TJ|BT)/.test(content)){const t=pdfTextFromContent(content);if(t)texts.push(t)}
+idx=e+9}
+if(!texts.length)throw new Error("PDF ini tidak ada teks yang bisa dibaca (mungkin hasil scan/gambar). Coba OCR Foto di menu.");
+const per=Math.max(1,Math.round(texts.length/Math.max(1,pageCount||texts.length)));
+const pages=[];
+for(let i=0;i<texts.length;i+=per){const t=texts.slice(i,i+per).join("\n");
+pages.push({title:"Halaman "+(pages.length+1),
+html:t.split(/\n+/).filter(x=>x.trim()).map(l=>"<p>"+esc(l)+"</p>").join(""),text:t})}
+return pages}
+async function parseFile(file){const ext=(file.name.split(".").pop()||"").toLowerCase();
+const buf=await file.arrayBuffer();let pages;
+if(ext==="pdf")pages=await parsePdf(buf);
+else if(ext==="docx")pages=await parseDocx(buf);
+else if(ext==="xlsx")pages=await parseXlsx(buf);
+else if(ext==="pptx")pages=await parsePptx(buf);
+else if(ext==="epub")pages=await parseEpub(buf);
+else if(ext==="csv")pages=parseCsv(new TextDecoder().decode(buf));
+else if(ext==="rtf")pages=chunkPages(parseRtf(new TextDecoder().decode(buf)).split(/\n+/),34);
+else if(["txt","md","log"].includes(ext))pages=chunkPages(new TextDecoder().decode(buf).split(/\n/),42);
+else if(file.type.startsWith("image/")){const url=URL.createObjectURL(file);
+pages=[{title:file.name,html:'<img src="'+url+'" alt="">',text:"(gambar) "+file.name}]}
+else throw new Error("Format ."+ext+" belum didukung. Pakai PDF/DOCX/XLSX/PPTX/TXT/CSV/RTF/EPUB/gambar.");
+const rawText=["txt","md","log","csv"].includes(ext)?new TextDecoder().decode(buf):"";
+return{name:file.name,ext,pages,size:file.size,raw:buf,rawText}}
+/* ---------- Buat PDF sederhana (teks) ---------- */
+function makePdf(title,lines){const per=44,pages=[];
+for(let i=0;i<Math.max(1,lines.length);i+=per)pages.push(lines.slice(i,i+per));
+const objs=[];const add=s=>{objs.push(s);return objs.length};
+const fontId=3,pagesId=2;let nextId=4;const pageIds=[],contentIds=[];
+for(const p of pages){pageIds.push(nextId++);contentIds.push(nextId++)}
+objs[0]="<< /Type /Catalog /Pages 2 0 R >>";
+objs[1]="<< /Type /Pages /Kids ["+pageIds.map(i=>i+" 0 R").join(" ")+"] /Count "+pages.length+" >>";
+objs[2]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+const clean=s=>String(s).replace(/[^\x20-\x7E]/g," ").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+pages.forEach((p,i)=>{let c="BT /F1 12 Tf 48 792 Td 15 TL ";
+p.forEach((l,j)=>{c+="("+clean(l.slice(0,95))+") Tj "+(j<p.length-1?"T* ":"")});c+="ET";
+objs[pageIds[i]-1]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents "+contentIds[i]+" 0 R /Resources << /Font << /F1 3 0 R >> >> >>";
+objs[contentIds[i]-1]="<< /Length "+c.length+" >>\nstream\n"+c+"\nendstream"});
+let out="%PDF-1.4\n";const offsets=[];
+objs.forEach((o,i)=>{offsets[i]=out.length;out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"});
+const xref=out.length;out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n";
+offsets.forEach(o=>out+=String(o).padStart(10,"0")+" 00000 n \n");
+out+="trailer << /Size "+(objs.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+return new Blob([out],{type:"application/pdf"})}
+function wrapText(t,w){const lines=[];for(const para of String(t).split(/\n/)){
+let cur="";for(const word of para.split(/\s+/)){if((cur+" "+word).length>w){lines.push(cur);cur=word}else cur=cur?cur+" "+word:word}
+lines.push(cur)}return lines}
+async function saveBlob(blob,name){if(window.Android&&Android.beginImage){
+const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(",")[1]);fr.readAsDataURL(blob)});
+Android.beginImage("save",name,blob.type||"application/octet-stream");
+for(let i=0;i<b64.length;i+=60000)Android.imageChunk(b64.slice(i,i+60000));
+Android.finishImage();return}
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Terunduh: "+name)}
+
+/* ---------- Edit isi: Word/Excel/TXT/CSV/PPT teks, simpan file baru ---------- */
+const EDITABLE=["docx","xlsx","pptx","txt","md","log","csv"];
+const OOXML_MIME={docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation"};
+function updateEditUi(){const n=editChanges.size;
+const sb=$("saveEditBtn"),ub=$("undoEditBtn"),eb=$("editBtn");if(!sb)return;
+sb.disabled=!n;sb.textContent=n?"💾 Simpan Baru ("+n+")":"💾 Simpan Baru";
+ub.disabled=!editUndo.length;eb.textContent=editMode?"✏️ Edit: ON":"✏️ Edit Isi"}
+function pushEditUndo(){editUndo.push(JSON.stringify([...editChanges]));if(editUndo.length>50)editUndo.shift();updateEditUi()}
+function undoEdit(){if(!editUndo.length){toast("Tidak ada edit untuk di-undo");return}
+editChanges=new Map(JSON.parse(editUndo.pop()));updateEditUi();
+if(doc&&doc.ext==="xlsx")renderPage(true);
+else if($("drawer").style.display==="block")showEditPanel(true);
+toast("Edit terakhir dibatalkan")}
+function crc32(bytes){let table=crc32.t;if(!table){table=crc32.t=[];
+for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0}}
+let crc=0xFFFFFFFF;for(const b of bytes)crc=table[(crc^b)&255]^(crc>>>8);return(crc^0xFFFFFFFF)>>>0}
+function zipStore(files){const enc=new TextEncoder();const chunks=[],central=[];let offset=0;
+const u16=v=>new Uint8Array([v&255,(v>>8)&255]);
+const u32=v=>new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]);
+for(const[name,data]of Object.entries(files)){const nb=enc.encode(name),crc=crc32(data);
+const local=[u32(0x04034b50),u16(20),u16(0x800),u16(0),u16(0),u16(0x21),u32(crc),
+u32(data.length),u32(data.length),u16(nb.length),u16(0),nb,data];
+chunks.push(...local);
+central.push(u32(0x02014b50),u16(20),u16(20),u16(0x800),u16(0),u16(0),u16(0x21),u32(crc),
+u32(data.length),u32(data.length),u16(nb.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),nb);
+offset+=local.reduce((a,c)=>a+c.length,0)}
+const cdSize=central.reduce((a,c)=>a+c.length,0);
+chunks.push(...central,u32(0x06054b50),u16(0),u16(0),
+u16(Object.keys(files).length),u16(Object.keys(files).length),u32(cdSize),u32(offset),u16(0));
+return new Blob(chunks,{type:"application/zip"})}
+function pptSlidePaths(f){const pres=xlXml(f["ppt/presentation.xml"]);
+const rels=relMap(f,"ppt/_rels/presentation.xml.rels");const out=[];
+if(pres)for(const id of xlFind(pres,"sldId")){
+const rid=id.getAttribute("r:id")||[...id.attributes].find(a=>a.localName==="id")?.value;
+const rel=rid?rels[rid]:null;if(rel)out.push(resolveTarget("ppt",rel.target))}
+return out.length?out:Object.keys(f).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort()}
+async function editUnits(){if(doc.editUnits)return doc.editUnits;const units=[];
+if(["txt","md","log","csv"].includes(doc.ext)){
+units.push({key:"text",label:doc.ext==="csv"?"Isi CSV (baris & kolom, pisah koma/titik koma)":"Isi teks",text:doc.rawText||""})}
+else{const f=await unzip(doc.raw);
+const paths=doc.ext==="docx"?["word/document.xml"]:pptSlidePaths(f);
+paths.forEach((path,pi)=>{const xd=xlXml(f[path]);if(!xd)return;
+xlFind(xd,"p").forEach((para,i)=>{const t=xlFind(para,"t").map(x=>x.textContent).join("");
+if(t.trim())units.push({key:path+"|"+i,
+label:(doc.ext==="pptx"?"Slide "+(pi+1)+" • teks ":"Paragraf ")+(units.length+1),text:t})})})}
+doc.editUnits=units;return units}
+async function showEditPanel(keep){const units=await editUnits();const out=$("drawerOut");
+$("drawer").style.display="block";
+out.innerHTML="<b>✏️ Edit isi "+esc(doc.name)+"</b><p><small>Ubah teks di kotak, lalu tap <b>💾 Simpan File Baru</b>. "
++"File asli tidak ditimpa. Gaya/format asli dipertahankan.</small></p>"
++units.map((u,i)=>'<div class="editLbl">'+esc(u.label)+'</div><textarea class="editUnit" data-unit="'+i+'" rows="'
++Math.min(8,Math.max(2,Math.ceil((editChanges.get(u.key)??u.text).length/42)))+'">'
++esc(editChanges.get(u.key)??u.text)+"</textarea>").join("")
++(units.length?"":"<p>Tidak ada teks yang bisa diedit.</p>");
+out.querySelectorAll("[data-unit]").forEach(ta=>{const u=units[+ta.dataset.unit];let pushed=false;
+ta.oninput=()=>{if(!pushed){pushEditUndo();pushed=true}
+editChanges.set(u.key,ta.value);updateEditUi()}})}
+async function toggleEdit(){if(!doc)return;
+if(!EDITABLE.includes(doc.ext)){toast("Edit isi untuk Word/Excel/PPT/TXT/CSV bos. PDF pakai catatan/tanda tangan");return}
+if(doc.ext==="xlsx"){editMode=!editMode;updateEditUi();renderPage(true);
+toast(editMode?"✏️ Tap sel Excel lalu ketik. Simpan File Baru kalau sudah":"Mode edit mati");return}
+editMode=true;updateEditUi();await showEditPanel();
+toast("✏️ Edit teks di panel, lalu Simpan File Baru")}
+function setParaText(para,text){const ts=xlFind(para,"t");if(!ts.length)return;
+ts[0].textContent=text;ts[0].setAttribute("xml:space","preserve");
+for(let i=1;i<ts.length;i++)ts[i].textContent=""}
+function setCellText(xd,ref,text){const pos=xlRef(ref);if(!pos)return;
+const ns=xd.documentElement.namespaceURI;let sheetData=xlFind(xd,"sheetData")[0];
+if(!sheetData){sheetData=xd.createElementNS(ns,"sheetData");xd.documentElement.appendChild(sheetData)}
+let row=xlKids(sheetData,"row").find(r=>+xlAttr(r,"r")===pos.row+1);
+if(!row){row=xd.createElementNS(ns,"row");row.setAttribute("r",pos.row+1);
+const after=xlKids(sheetData,"row").find(r=>+xlAttr(r,"r")>pos.row+1);
+sheetData.insertBefore(row,after||null)}
+let cell=xlKids(row,"c").find(c=>xlAttr(c,"r")===ref);
+if(!cell){cell=xd.createElementNS(ns,"c");cell.setAttribute("r",ref);
+const after=xlKids(row,"c").find(c=>{const q=xlRef(xlAttr(c,"r"));return q&&q.col>pos.col});
+row.insertBefore(cell,after||null)}
+for(const n of["v","is","f"])for(const e of xlKids(cell,n))cell.removeChild(e);
+const val=String(text).trim();
+if(val===""){cell.removeAttribute("t");return}
+if(/^-?\d+([.,]\d+)?$/.test(val)&&!/^-?0\d/.test(val)){cell.removeAttribute("t");
+const v=xd.createElementNS(ns,"v");v.textContent=val.replace(",",".");cell.appendChild(v)}
+else{cell.setAttribute("t","inlineStr");const is=xd.createElementNS(ns,"is");
+const t=xd.createElementNS(ns,"t");t.setAttribute("xml:space","preserve");
+t.textContent=String(text);is.appendChild(t);cell.appendChild(is)}}
+async function buildEditedBlob(){
+if(["txt","md","log","csv"].includes(doc.ext))
+return new Blob([editChanges.get("text")??doc.rawText??""],
+{type:doc.ext==="csv"?"text/csv":"text/plain"});
+const f=await unzip(doc.raw);const byPath={};
+for(const[k,v]of editChanges){const i=k.lastIndexOf("|");
+(byPath[k.slice(0,i)]=byPath[k.slice(0,i)]||[]).push([k.slice(i+1),v])}
+for(const[path,items]of Object.entries(byPath)){const xd=xlXml(f[path]);
+if(!xd)throw new Error("Bagian file rusak: "+path);
+if(doc.ext==="xlsx")for(const[ref,v]of items)setCellText(xd,ref,v);
+else{const paras=xlFind(xd,"p");for(const[idx,v]of items)
+if(paras[+idx])setParaText(paras[+idx],v)}
+f[path]=new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
++new XMLSerializer().serializeToString(xd).replace(/^<\?xml[^>]*\?>\s*/,""))}
+const blob=zipStore(f);return new Blob([blob],{type:OOXML_MIME[doc.ext]||blob.type})}
+async function saveEdited(){if(!doc||!editChanges.size){toast("Belum ada edit bos");return}
+try{const blob=await buildEditedBlob();
+const base=doc.name.replace(/\.\w+$/,"").replace(/-edit$/,"");
+const name=base+"-edit."+doc.ext;
+await saveBlob(blob,name);
+const keepPage=pageIdx;
+doc=await parseFile(new File([blob],name));pageIdx=keepPage;
+editChanges=new Map();editUndo=[];updateEditUi();
+await openIdb();idbPut(doc.name,blob);
+let l=recentList().filter(r=>r.name!==doc.name);
+l.unshift({name:doc.name,ext:doc.ext,at:Date.now(),fav:false});
+store.set("recent",l.slice(0,30));renderPage(true);
+if(document.querySelector("#page table,#page .docPage"))fitWidth();
+toast("💾 Tersimpan file baru: "+name)}catch(e){showErr("⚠️ Simpan edit gagal: "+e.message)}}
+/* ---------- UI ---------- */
+const ICONS={pdf:"📕",docx:"📘",xlsx:"📗",pptx:"📙",txt:"📄",csv:"🧮",rtf:"📄",epub:"📚"};
+function recentList(){return store.get("recent",[])}
+function renderRecent(){const q=($("searchFiles").value||"").toLowerCase();
+const list=recentList().filter(r=>r.name.toLowerCase().includes(q));
+$("recent").innerHTML=list.length?list.map(r=>'<div class="doc" data-open="'+esc(r.name)+'"><span class="ic">'
++(ICONS[r.ext]||"🖼️")+'</span><div style="flex:1"><b>'+esc(r.name)+'</b><small>'
++new Date(r.at).toLocaleString("id-ID")+(r.folder?" • 📁 "+esc(r.folder):"")+'</small></div>'
++'<button class="star" data-fav="'+esc(r.name)+'">'+(r.fav?"★":"☆")+'</button></div>').join("")
+:"Belum ada. Buka dokumen dulu bos.";
+document.querySelectorAll("[data-open]").forEach(el=>el.onclick=async e=>{
+if(e.target.dataset.fav)return;const blob=await idbGet(el.dataset.open);
+if(!blob){toast("File lama tidak tersimpan, buka lagi dari penyimpanan bos");return}
+openDoc(new File([blob],el.dataset.open))});
+document.querySelectorAll("[data-fav]").forEach(el=>el.onclick=e=>{e.stopPropagation();
+const l=recentList();const r=l.find(x=>x.name===el.dataset.fav);if(r)r.fav=!r.fav;
+store.set("recent",l);renderRecent()})}
+function renderFolders(){const f=store.get("folders",[]);
+$("folders").innerHTML=f.map(x=>'<div class="doc"><span class="ic">📁</span><b style="flex:1">'+esc(x)+'</b></div>').join("")||"<small>Belum ada folder.</small>"}
+function annoKey(){return "anno_"+(doc?doc.name:"")}
+function getAnno(){return store.get(annoKey(),[])}
+function renderPage(keepScroll){if(!doc)return;pageIdx=Math.max(0,Math.min(pageIdx,doc.pages.length-1));
+const p=doc.pages[pageIdx];const el=$("page");
+el.innerHTML=p.html;el.style.fontSize=store.get("fontSize",17)+"px";
+el.style.lineHeight=store.get("lineHeight",1.65);
+el.style.transform="scale("+zoom+") rotate("+rotation+"deg)";
+el.style.width=(100/zoom)+"%";
+for(const a of getAnno().filter(a=>a.page===pageIdx)){
+if(a.type==="note"||a.type==="form"){const d=document.createElement("div");d.className="anno";
+d.style.left=a.x+"%";d.style.top=a.y+"%";d.textContent=(a.type==="form"?"🧾 ":"📝 ")+a.text;el.appendChild(d)}
+if(a.type==="sig"){const im=document.createElement("img");im.className="sig";im.src=a.data;
+im.style.left=a.x+"%";im.style.top=a.y+"%";el.appendChild(im)}}
+if(doc.ext==="xlsx"&&p.sheetPath)el.querySelectorAll("td[data-ref]").forEach(td=>{
+const k=p.sheetPath+"|"+td.dataset.ref;if(editChanges.has(k))td.textContent=editChanges.get(k);
+if(editMode){td.contentEditable="true";td.spellcheck=false;
+td.onfocus=()=>{td.dataset.before=td.textContent;td.dataset.pushed=""};
+td.oninput=()=>{if(!td.dataset.pushed){pushEditUndo();td.dataset.pushed="1"}
+editChanges.set(k,td.textContent);updateEditUi()}}});
+$("pageNum").value=pageIdx+1;$("pageInfo").textContent="/"+doc.pages.length;
+$("zoomInfo").textContent=Math.round(zoom*100)+"%";
+$("docName").textContent=doc.name;$("docName").title=doc.name;
+const r=recentList().find(x=>x.name===doc.name);$("favBtn").textContent=r&&r.fav?"★":"☆";
+store.set("lastPage_"+doc.name,pageIdx);if(!keepScroll)$("pageWrap").scrollTop=0}
+async function openDoc(file){showErr("");toast("Membuka "+file.name+" …");
+try{doc=await parseFile(file)}catch(e){showErr("⚠️ "+file.name+": "+e.message);toast("Gagal membuka bos");return}
+pageIdx=store.get("lastPage_"+doc.name,0);zoom=1;rotation=0;undoStack=[];editMode=false;editChanges=new Map();editUndo=[];updateEditUi();
+await openIdb();idbPut(doc.name,file);
+let l=recentList().filter(r=>r.name!==doc.name);
+l.unshift({name:doc.name,ext:doc.ext,at:Date.now(),fav:false});store.set("recent",l.slice(0,30));
+$("home").style.display="none";$("reader").style.display="block";renderPage();if(document.querySelector("#page table,#page .docPage"))fitWidth();renderRecent();
+toast("Terbuka: "+doc.pages.length+" halaman")}
+function dialog(html){return new Promise(res=>{const d=$("dlg");$("dlgBody").innerHTML=html;
+$("dlgOk").onclick=()=>{d.close();res(true)};$("dlgCancel").onclick=()=>{d.close();res(false)};
+d.showModal()})}
+$("openBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=e=>{const f=[...e.target.files];e.target.value="";
+if(f.length===1)openDoc(f[0]);else if(f.length>1){openDoc(f[0]);toast(f.length+" file dipilih, yang pertama dibuka. Gabung PDF ada tombolnya bos")}};
+$("searchFiles").oninput=renderRecent;
+$("folderBtn").onclick=()=>{const n=$("folderName").value.trim();if(!n)return;
+const f=store.get("folders",[]);if(!f.includes(n))f.push(n);store.set("folders",f);
+$("folderName").value="";renderFolders();toast("Folder "+n+" dibuat")};
+$("backBtn").onclick=()=>{$("reader").style.display="none";$("home").style.display="block";speechSynthesis.cancel();renderRecent()};
+$("prevBtn").onclick=()=>{pageIdx--;renderPage()};$("nextBtn").onclick=()=>{pageIdx++;renderPage()};
+$("pageNum").onchange=e=>{pageIdx=(+e.target.value||1)-1;renderPage()};
+function fitWidth(){zoom=1;renderPage(true);const els=[...document.querySelectorAll("#page table,#page .docPage")];if(!els.length){renderPage(true);return}
+const need=Math.max(...els.map(t=>Math.max(t.scrollWidth,t.offsetWidth)))+36,have=$("pageWrap").clientWidth-16;zoom=Math.max(.25,Math.min(1,have/need));renderPage(true)}
+$("fitBtn").onclick=fitWidth;
+$("zoomIn").onclick=()=>{zoom=Math.min(3,zoom+(zoom<1?.1:.25));renderPage(true)};
+$("zoomOut").onclick=()=>{zoom=Math.max(.25,zoom-(zoom<=1?.1:.25));renderPage(true)};
+$("rotateBtn").onclick=()=>{rotation=(rotation+90)%360;renderPage()};
+$("fullBtn").onclick=()=>{const w=$("pageWrap");if(document.fullscreenElement)document.exitFullscreen();
+else if(w.requestFullscreen)w.requestFullscreen()};
+let pinchD=0;$("pageWrap").addEventListener("touchmove",e=>{if(e.touches.length===2){
+const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+if(pinchD)zoom=Math.max(.25,Math.min(3,zoom*d/pinchD));pinchD=d;renderPage(true)}},{passive:true});
+$("pageWrap").addEventListener("touchend",()=>pinchD=0);
+document.addEventListener("keydown",e=>{if(!doc||$("reader").style.display==="none")return;if(e.target.closest("input,textarea,[contenteditable=\"true\"]"))return;
+if(e.key==="ArrowRight"){pageIdx++;renderPage()}if(e.key==="ArrowLeft"){pageIdx--;renderPage()}});
+$("favBtn").onclick=()=>{const l=recentList();const r=l.find(x=>x.name===doc.name);
+if(r){r.fav=!r.fav;store.set("recent",l);renderPage()}};
+$("menuBtn").onclick=()=>$("drawer").style.display="block";
+$("closeDrawer").onclick=()=>$("drawer").style.display="none";
+$("speakBtn").onclick=()=>{if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+const u=new SpeechSynthesisUtterance(doc.pages[pageIdx].text.slice(0,3000));u.lang="id-ID";
+speechSynthesis.speak(u);toast("Membaca keras… tap lagi untuk berhenti")};
+$("bookmarkBtn").onclick=()=>{const b=store.get("bm_"+doc.name,[]);
+if(!b.includes(pageIdx))b.push(pageIdx);store.set("bm_"+doc.name,b);
+toast("🔖 Halaman "+(pageIdx+1)+" ditandai. Total "+b.length)};
+$("noteBtn").onclick=async()=>{if(await dialog('<h3>📝 Catatan halaman '+(pageIdx+1)+'</h3><textarea id="noteTxt" rows="4"></textarea>')){
+const t=$("noteTxt").value.trim();if(!t)return;const a=getAnno();
+a.push({type:"note",page:pageIdx,text:t,x:55,y:12});store.set(annoKey(),a);renderPage();toast("Catatan tersimpan otomatis")}};
+$("shareBtn").onclick=async()=>{const text=doc.name+" — halaman "+(pageIdx+1)+"\n"+doc.pages[pageIdx].text.slice(0,500);
+if(navigator.share){try{await navigator.share({title:doc.name,text})}catch(e){}}
+else{await navigator.clipboard.writeText(text).catch(()=>{});toast("Teks disalin, siap ditempel")}};
+$("printBtn").onclick=()=>window.print();
+$("editBtn").onclick=toggleEdit;
+$("undoEditBtn").onclick=undoEdit;
+$("saveEditBtn").onclick=saveEdited;
+$("searchDoc").onkeydown=e=>{if(e.key!=="Enter")return;const q=e.target.value.trim().toLowerCase();if(!q)return;
+const hits=[];doc.pages.forEach((p,i)=>{if(p.text.toLowerCase().includes(q))hits.push(i)});
+$("drawerOut").innerHTML=hits.length?"<b>Ditemukan di halaman:</b> "+hits.map(i=>
+'<button class="tool" data-goto="'+i+'">'+(i+1)+"</button>").join(" "):"Tidak ditemukan bos.";
+document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{pageIdx=+b.dataset.goto;renderPage();
+$("page").innerHTML=$("page").innerHTML.replace(new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>")})};
+$("theme").onchange=e=>{document.body.className=e.target.value;store.set("theme",e.target.value)};
+$("fontSize").oninput=e=>{store.set("fontSize",+e.target.value);$("fontInfo").textContent=e.target.value;renderPage()};
+$("lineHeight").oninput=e=>{store.set("lineHeight",e.target.value/100);$("lhInfo").textContent=(e.target.value/100).toFixed(2);renderPage()};
+$("paperColor").oninput=e=>{$("page").style.background=e.target.value};
+/* ---------- Alat ---------- */
+const DICT={the:"itu",and:"dan",document:"dokumen",page:"halaman",file:"berkas",name:"nama",
+date:"tanggal",total:"jumlah",price:"harga",thank:"terima kasih",please:"tolong",open:"buka",
+close:"tutup",save:"simpan",free:"gratis",new:"baru",good:"bagus",work:"kerja",home:"rumah"};
+document.querySelectorAll("[data-tool]").forEach(btn=>btn.onclick=async()=>{
+const tool=btn.dataset.tool,out=$("drawerOut");if(!doc&&tool!=="ocr")return;
+if(tool==="toc"){const heads=[];doc.pages.forEach((p,i)=>{
+const h=p.text.split(/\n/).find(l=>l.trim().length>3&&l.trim().length<70);
+heads.push({i,t:h?h.trim():p.title})});
+out.innerHTML="<b>📑 Daftar isi</b><br>"+heads.map(h=>'<button class="tool" data-goto="'+h.i+'">'
++(h.i+1)+". "+esc(h.t)+"</button>").join(" ");
+out.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{pageIdx=+b.dataset.goto;renderPage()})}
+if(tool==="thumbs"){out.innerHTML="<b>🖼️ Halaman</b><div class='grid'>"+doc.pages.map((p,i)=>
+'<button class="tool" data-goto="'+i+'"><span>📄</span>'+(i+1)+"<br><small>"+esc(p.text.slice(0,40))+"</small></button>").join("")+"</div>";
+out.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{pageIdx=+b.dataset.goto;renderPage()})}
+if(tool==="highlight"){const sel=String(getSelection()||"").trim();
+if(!sel){toast("Pilih/blok teks dulu bos, baru tap Highlight");return}
+const a=getAnno();a.push({type:"note",page:pageIdx,text:"🖍️ "+sel.slice(0,120),x:8,y:8});
+store.set(annoKey(),a);renderPage();toast("Highlight tersimpan")}
+if(tool==="sign"){const dlgP=dialog('<h3>✍️ Tanda tangan</h3><canvas id="sigPad" width="380" height="180"></canvas><p><small>Gambar dengan jari di kotak.</small></p>');
+const c0=$("sigPad");if(c0){const ctx=c0.getContext("2d");ctx.lineWidth=3;ctx.lineCap="round";let dn=false;
+const pos0=e=>{const r=c0.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
+return[(t.clientX-r.left)*c0.width/r.width,(t.clientY-r.top)*c0.height/r.height]};
+c0.onpointerdown=e=>{dn=true;ctx.beginPath();ctx.moveTo(...pos0(e))};
+c0.onpointermove=e=>{if(dn){ctx.lineTo(...pos0(e));ctx.stroke()}};
+c0.onpointerup=()=>dn=false}
+if(await dlgP){
+const data=$("sigPad").toDataURL("image/png");const a=getAnno();
+a.push({type:"sig",page:pageIdx,data,x:50,y:70});store.set(annoKey(),a);renderPage();toast("Tanda tangan ditempel di halaman")}}
+if(tool==="form"){if(await dialog('<h3>🧾 Isi form halaman '+(pageIdx+1)+'</h3><label>Nama kolom</label><input type="text" id="fName" placeholder="mis. Nama"><label>Isi</label><input type="text" id="fVal">')){
+const a=getAnno();a.push({type:"form",page:pageIdx,text:($("fName").value||"Kolom")+": "+$("fVal").value,x:10,y:60});
+store.set(annoKey(),a);renderPage();toast("Form terisi di halaman")}}
+if(tool==="split"){if(await dialog('<h3>✂️ Pisah halaman</h3><label>Dari halaman</label><input type="number" id="spA" value="1"><label>Sampai</label><input type="number" id="spB" value="'+doc.pages.length+'">')){
+const a=Math.max(1,+$("spA").value),b=Math.min(doc.pages.length,+$("spB").value);
+const lines=doc.pages.slice(a-1,b).flatMap(p=>wrapText(p.text,88));
+await saveBlob(makePdf(doc.name,lines),doc.name.replace(/\.\w+$/,"")+"-hal"+a+"-"+b+".pdf")}}
+if(tool==="compress"){const lines=doc.pages.flatMap(p=>wrapText(p.text,88));
+const blob=makePdf(doc.name,lines);
+await saveBlob(blob,doc.name.replace(/\.\w+$/,"")+"-kecil.pdf");
+toast("PDF kecil "+Math.round(blob.size/1024)+" KB (teks saja, gambar dibuang)")}
+if(tool==="ocr"){$("ocrInput").click()}
+if(tool==="toImage"){const c=document.createElement("canvas");c.width=900;c.height=1273;
+const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,900,1273);x.fillStyle="#123";x.font="24px sans-serif";
+wrapText(doc.pages[pageIdx].text,52).slice(0,44).forEach((l,i)=>x.fillText(l,50,80+i*34));
+c.toBlob(b=>saveBlob(b,doc.name.replace(/\.\w+$/,"")+"-hal"+(pageIdx+1)+".png"),"image/png")}
+if(tool==="toText"){const all=doc.pages.map(p=>p.text).join("\n\n");
+if(await dialog('<h3>📄 Convert</h3><p>Oke = TXT, Batal = Word (.doc)</p>'))
+await saveBlob(new Blob([all],{type:"text/plain"}),doc.name.replace(/\.\w+$/,"")+".txt");
+else await saveBlob(new Blob(["<html><body>"+doc.pages.map(p=>p.html).join("<hr>")+"</body></html>"],
+{type:"application/msword"}),doc.name.replace(/\.\w+$/,"")+".doc")}
+if(tool==="dict"){const sel=String(getSelection()||"").trim().toLowerCase();
+const word=sel||prompt("Kata Inggris yang mau diterjemahkan:","")||"";
+out.innerHTML="🌐 <b>"+esc(word)+"</b> = "+esc(DICT[word]||"(belum ada di kamus offline, salin kata lalu cari saat online)")}
+if(tool==="delPage"){if(doc.pages.length<=1){toast("Tinggal 1 halaman bos");return}
+undoStack.push(JSON.stringify(doc.pages));doc.pages.splice(pageIdx,1);renderPage();toast("Halaman dihapus dari tampilan (Undo bisa balik)")}
+if(tool==="edit"){toggleEdit()}
+if(tool==="undo"){if(editUndo.length){undoEdit();return}const a=getAnno();
+if(undoStack.length){doc.pages=JSON.parse(undoStack.pop());renderPage();toast("Halaman balik")}
+else if(a.length){a.pop();store.set(annoKey(),a);renderPage();toast("Coretan terakhir dibatalkan")}
+else toast("Tidak ada yang di-undo")}});
+$("scanBtn").onclick=()=>$("scanInput").click();
+$("scanInput").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+const img=new Image();img.src=URL.createObjectURL(f);await img.decode().catch(()=>{});
+const c=document.createElement("canvas");const sc=Math.min(1,1200/img.width);
+c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+const jpg=c.toDataURL("image/jpeg",.85).split(",")[1];
+const bin=atob(jpg);let stream="q "+595+" 0 0 "+Math.round(595*c.height/c.width)+" 0 0 cm /Im1 Do Q";
+const objs=["<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 "+Math.round(595*c.height/c.width)+"] /Contents 4 0 R /Resources << /XObject << /Im1 5 0 R >> >> >>",
+"<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream",
+"<< /Type /XObject /Subtype /Image /Width "+c.width+" /Height "+c.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bin.length+" >>\nstream\n"+bin+"\nendstream"];
+let out="%PDF-1.4\n";const offs=[];objs.forEach((o,i)=>{offs[i]=out.length;out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"});
+const xr=out.length;out+="xref\n0 6\n0000000000 65535 f \n"+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")
++"trailer << /Size 6 /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+const bytes=new Uint8Array(out.length);for(let i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+await saveBlob(new Blob([bytes],{type:"application/pdf"}),"scan-dokumennyo.pdf");toast("Scan jadi PDF bos")};
+$("mergeBtn").onclick=()=>$("mergeInput").click();
+$("mergeInput").onchange=async e=>{const files=[...e.target.files];e.target.value="";
+if(files.length<2){toast("Pilih minimal 2 PDF bos");return}
+try{let lines=[];for(const f of files){const d=await parseFile(f);
+lines.push("=== "+f.name+" ===");lines.push(...d.pages.flatMap(p=>wrapText(p.text,88)))}
+await saveBlob(makePdf("gabungan",lines),"gabungan-dokumennyo.pdf");toast(files.length+" PDF digabung (teks)")}
+catch(err){showErr("⚠️ Gabung gagal: "+err.message)}};
+$("ocrInput").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+if(!("TextDetector" in window)){showErr("⚠️ OCR belum didukung browser/HP ini bos. Foto tetap bisa di-scan jadi PDF.");
+toast("OCR tidak didukung di HP ini");return}
+try{const bmp=await createImageBitmap(f);const det=new TextDetector();
+const res=await det.detect(bmp);const text=res.map(r=>r.rawValue).join("\n");
+doc={name:"OCR "+f.name,ext:"txt",pages:chunkPages(text.split(/\n/),34),rawText:text};editMode=false;editChanges=new Map();editUndo=[];updateEditUi();
+$("home").style.display="none";$("reader").style.display="block";pageIdx=0;renderPage()}
+catch(err){showErr("⚠️ OCR gagal: "+err.message)}};
+$("lockBtn").onclick=async()=>{const pin=store.get("pin","");
+if(!pin){if(await dialog('<h3>🔒 Kunci aplikasi</h3><label>Buat PIN 4 angka</label><input type="password" id="pinIn" inputmode="numeric" maxlength="4">')){
+const v=$("pinIn").value;if(/^\d{4}$/.test(v)){store.set("pin",v);toast("PIN dibuat. Tap Kunci lagi untuk mengunci")}else toast("PIN harus 4 angka")}return}
+if(await dialog('<h3>🔒 Terkunci</h3><label>Masukkan PIN</label><input type="password" id="pinIn" inputmode="numeric" maxlength="4">')){
+if($("pinIn").value===pin)toast("Terbuka bos");else{toast("PIN salah");$("lockBtn").click()}}};
+window.__openExternal=(name,b64)=>{const bin=atob(b64);const u=new Uint8Array(bin.length);
+for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);openDoc(new File([u],name))};
+window.__dokumennyoBack=()=>{if($("drawer").style.display==="block"){$("drawer").style.display="none";return true}
+if($("reader").style.display!=="none"){$("backBtn").click();return true}return false};
+(async()=>{await openIdb();renderRecent();renderFolders();
+const th=store.get("theme","");document.body.className=th;$("theme").value=th;
+$("fontSize").value=store.get("fontSize",17);$("fontInfo").textContent=$("fontSize").value;
+const lh=store.get("lineHeight",1.65);$("lineHeight").value=lh*100;$("lhInfo").textContent=lh.toFixed(2)})();
+</script></body></html>
