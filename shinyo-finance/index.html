@@ -35,7 +35,7 @@ header.top .brand small{display:block;font-size:11px;font-weight:700;color:var(-
 .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 62%,#1d4488 100%);border-radius:24px;color:#fff;padding:22px 20px 18px;box-shadow:0 14px 34px rgba(10,31,68,.35);position:relative;overflow:hidden;margin-top:10px}
 .hero::after{content:"";position:absolute;right:-52px;top:-52px;width:180px;height:180px;border-radius:50%;border:26px solid rgba(201,162,39,.28);pointer-events:none}
 .hero .lbl{font-size:12.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold2);font-weight:700}
-.hero .total{font-size:33px;font-weight:800;margin:4px 0 2px;word-break:break-all}
+.hero .total{font-size:33px;font-weight:800;margin:4px 0 2px;word-break:break-all;font-variant-numeric:tabular-nums;transition:opacity .35s cubic-bezier(0.22,1,0.36,1)}
 .hero .sub{font-size:13px;color:#c6d2ee}
 .hero .row{display:flex;gap:12px;margin-top:16px;position:relative;z-index:1}
 .hero .mini{flex:1;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:15px;padding:11px 13px;min-width:0}
@@ -243,6 +243,38 @@ function walletBalance(id){
   });return b;
 }
 function totalBalance(){return S.wallets.reduce(function(a,w){return a+walletBalance(w.id)},0)}
+/* Odometer saldo (NumberFlow-style, tanpa library): gulir nilai lama ke baru
+   dengan kurva rumah cubic-bezier(0.22,1,0.36,1). Hormati reduced-motion
+   dan sembunyikan saldo; muat pertama langsung nilai akhir (tanpa angka palsu). */
+var _odoPrev=null,_odoRaf=0;
+function _houseEase(x){ /* solver cubic-bezier(0.22,1,0.36,1) */
+  var x1=0.22,y1=1,x2=0.36,y2=1;
+  function bx(t){var u=1-t;return 3*u*u*t*x1+3*u*t*t*x2+t*t*t}
+  function by(t){var u=1-t;return 3*u*u*t*y1+3*u*t*t*y2+t*t*t}
+  function dbx(t){var u=1-t;return 3*u*u*x1+6*u*t*(x2-x1)+3*t*t*(1-x2)}
+  var t=x;
+  for(var i=0;i<6;i++){var err=bx(t)-x;if(Math.abs(err)<1e-5)break;var d=dbx(t);if(!d)break;t-=err/d}
+  return by(Math.max(0,Math.min(1,t)));
+}
+function animateTotal(){
+  var el=document.getElementById("totalBalance");if(!el)return;
+  var target=totalBalance();
+  if(_odoRaf)cancelAnimationFrame(_odoRaf),_odoRaf=0;
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(S.settings.hide||reduced||_odoPrev===null||_odoPrev===target){
+    el.textContent=fmtB(target);_odoPrev=target;return;
+  }
+  var from=_odoPrev;_odoPrev=target;var start=null,dur=700;
+  function frame(ts){
+    if(!document.body.contains(el)){_odoRaf=0;return}
+    if(start===null)start=ts;
+    var p=Math.min(1,(ts-start)/dur);
+    el.textContent=fmt(from+(target-from)*_houseEase(p));
+    if(p<1)_odoRaf=requestAnimationFrame(frame);
+    else{el.textContent=fmt(target);_odoRaf=0}
+  }
+  _odoRaf=requestAnimationFrame(frame);
+}
 function periodStart(){
   var now=new Date(),pay=Math.min(28,Math.max(1,S.settings.payday||1));
   var start=new Date(now.getFullYear(),now.getMonth(),pay);
@@ -302,7 +334,7 @@ function viewHome(){
   var warn=budgetRows(true).slice(0,3);
   var recent=sortedTx(S.transactions).slice(0,5);
   var h='<div class="hero"><div class="lbl">Saldo Total · '+S.wallets.length+' dompet</div>'+
-    '<div class="total">'+fmtB(totalBalance())+'</div>'+
+    '<div class="total" id="totalBalance" aria-label="Saldo total '+fmtB(totalBalance())+'">'+fmtB(totalBalance())+'</div>'+
     '<div class="sub">Periode sejak '+fmtDateFull(ps)+' (tanggal gajian '+S.settings.payday+')</div>'+
     '<div class="row"><div class="mini"><div class="k">⬇ Pemasukan periode ini</div><div class="v v-in">'+fmt(inc)+'</div></div>'+
     '<div class="mini"><div class="k">⬆ Pengeluaran periode ini</div><div class="v v-out">'+fmt(out)+'</div></div></div></div>';
@@ -1056,6 +1088,7 @@ function render(){
   else if(view==="calendar")h=viewCalendar();
   else if(view==="settings")h=viewSettings();
   app.innerHTML=h;
+  animateTotal();
   var navMap={home:"home",tx:"tx",report:"report",menu:"menu",wallets:"menu",cats:"menu",budgets:"menu",bills:"menu",debts:"menu",goals:"menu",recurring:"menu",calendar:"menu",settings:"menu"};
   $$("nav.bottom [data-nav]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-nav")===navMap[view])});
   $$("[data-go]",app).forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"))}});
